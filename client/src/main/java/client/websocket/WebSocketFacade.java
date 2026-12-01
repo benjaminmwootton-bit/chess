@@ -101,7 +101,7 @@ public class WebSocketFacade extends Endpoint{
             square = translateSquare(rawSquare);}
         catch(Exception e){
             System.out.println(e.getMessage());
-            return State.SIGNEDIN;
+            return State.INGAME;
         }
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.HIGHLIGHT, authToken, gameID, square);
         sendMessage(cmd);
@@ -121,7 +121,7 @@ public class WebSocketFacade extends Endpoint{
     }
 
     private int[] translateSquare(String rawSquare){
-        if(rawSquare.length() != 2 || rawSquare.charAt(0) > 'h' || rawSquare.charAt(0) < 'a' || rawSquare.charAt(1) < 1 || rawSquare.charAt(1) > 8){
+        if(rawSquare.length() != 2 || rawSquare.charAt(0) > 'h' || rawSquare.charAt(0) < 'a' || rawSquare.charAt(1) < '1' || rawSquare.charAt(1) > '8'){
             throw new IllegalArgumentException("Invalid square format");
         }
         return new int[]{rawSquare.charAt(0) - 'a' + 1, rawSquare.charAt(1)};

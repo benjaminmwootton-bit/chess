@@ -9,14 +9,16 @@ import com.google.gson.Gson;
 import io.javalin.websocket.WsMessageContext;
 import model.GameData;
 import websocket.commands.UserGameCommand;
-import jakarta.websocket.Session;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerMessage.ServerMessageType;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
+import static chess.ChessGame.TeamColor.BLACK;
 import static chess.ChessGame.TeamColor.WHITE;
 import static websocket.commands.UserGameCommand.CommandType.*;
 
@@ -31,9 +33,9 @@ public class WebSocketHandler {
     }
 
     public void configure(WsConfig ws) {
-
         ws.onConnect(ctx -> {
             System.out.println("WebSocket client connected");
+            ctx.enableAutomaticPings();
         });
 
         ws.onMessage(ctx -> {
@@ -90,13 +92,13 @@ public class WebSocketHandler {
         if(username.equals(game.whiteUsername())){
             teamColor = ChessGame.TeamColor.WHITE;}
         else if(username.equals(game.blackUsername())){
-            teamColor = ChessGame.TeamColor.BLACK;}
+            teamColor = BLACK;}
         else{
             teamColor = null;}
 
         int gameID = game.gameID();
 
-        connectionManager.addConnection(gameID,new Connection(username, (Session) ctx.session,gameID, teamColor));
+        connectionManager.addConnection(gameID,new Connection(username, ctx, gameID, teamColor));
     }
 
     private void highlightHelper(UserGameCommand command){
@@ -121,10 +123,14 @@ public class WebSocketHandler {
             System.out.println("Username doesn't exist");
             return;
         }
+        List<ChessPosition> squares = new ArrayList<ChessPosition>();
+        for(ChessMove move: moves){
+            squares.add(move.getEndPosition());
+        }
         if(username.equals(game.blackUsername())){
-            System.out.println(highlightedBoardBlack(chessGame.getBoard(), moves));}
+            System.out.println(highlightedBoardBlack(chessGame.getBoard(), squares));}
         else{
-            System.out.println(highlightedBoard(chessGame.getBoard(), moves));}
+            System.out.println(highlightedBoard(chessGame.getBoard(), squares));}
     }
 
     private void moveHelper(UserGameCommand command) throws IOException, DataAccessException {
@@ -220,14 +226,14 @@ public class WebSocketHandler {
 
         if (rest != null) {
             for (Connection c : rest) {
-                c.session().getBasicRemote().sendText(json);
+                c.session().send(json);
             }
         }
         if(!leave){
-            connection.session().getBasicRemote().sendText(json);}
+            connection.session().send(json);}
     }
 
-    public String highlightedBoard(ChessBoard board, Collection<ChessMove> squares)
+    public String highlightedBoard(ChessBoard board, Collection<ChessPosition> squares)
     {
         StringBuilder str = new StringBuilder();
         str.append("\u001b[31;100;1m    a  b  c  d  e  f  g  h    \u001b[0m\n");
@@ -241,7 +247,7 @@ public class WebSocketHandler {
         return str.toString();
     }
 
-    public String highlightedBoardBlack(ChessBoard board, Collection<ChessMove> squares) {
+    public String highlightedBoardBlack(ChessBoard board, Collection<ChessPosition> squares) {
         StringBuilder str = new StringBuilder();
         str.append("\u001b[31;100;1m    h  g  f  e  d  c  b  a    \u001b[0m\n");
         for (int i = 0; i < 8; i++) {
@@ -254,13 +260,19 @@ public class WebSocketHandler {
         return str.toString();
     }
 
-    public String toStringHelper(int i, int x, ChessBoard board, Collection<ChessMove> squares)
+    public String toStringHelper(int i, int x, ChessBoard board, Collection<ChessPosition> squares)
     {
         StringBuilder str = new StringBuilder();
-        if ((i + x) % 2 != 0) {
-            str.append("\u001b[104m");}
+        if(squares.contains(new ChessPosition(i,x))) {
+            str.append("\u001b[102m");
+        }
         else {
-            str.append("\u001b[44m");}
+            if ((i + x) % 2 != 0) {
+                str.append("\u001b[104m");
+            } else {
+                str.append("\u001b[44m");
+            }
+        }
         if (board.getPiece(i,x) != null) {
             if (board.getPiece(i,x).getTeamColor() == WHITE) {
                 str.append("\u001b[31m");}

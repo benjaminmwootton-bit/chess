@@ -1,6 +1,6 @@
 package server.websocket;
 
 import chess.ChessGame;
-import jakarta.websocket.Session;
+import io.javalin.websocket.WsContext;
 
-public record Connection(String username, Session session, Integer gameID, ChessGame.TeamColor teamColor){}
+public record Connection(String username, WsContext session, Integer gameID, ChessGame.TeamColor teamColor){}

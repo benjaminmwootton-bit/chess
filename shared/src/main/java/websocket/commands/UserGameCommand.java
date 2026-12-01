@@ -47,7 +47,8 @@ public class UserGameCommand {
         LEAVE,
         RESIGN,
         REDRAW,
-        HIGHLIGHT
+        HIGHLIGHT,
+        GET_GAME_TURN
     }
 
     public ChessMove getMove(){return move;}

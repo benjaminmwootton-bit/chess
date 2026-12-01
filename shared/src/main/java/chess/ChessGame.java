@@ -20,12 +20,14 @@ public class ChessGame
     private boolean whiteTurn;
     private ChessBoard board;
     private int turnCount;
+    private boolean gameOver;
 
     public ChessGame() {
         whiteTurn = true;
         board = new ChessBoard();
         board.resetBoard();
         turnCount = 0;
+        gameOver = false;
     }
     /**
      * Sets this game's chessboard to a given board
@@ -62,6 +64,7 @@ public class ChessGame
         whiteTurn = (team == WHITE);
     }
     public void switchTurn(){whiteTurn = !whiteTurn;}
+    public void endGame(){gameOver = true;}
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
@@ -454,7 +457,6 @@ public class ChessGame
             board.removePiece(move.getEndPosition().row()-1, move.getEndPosition().column());}
         else{
             board.removePiece(move.getEndPosition().row()+1, move.getEndPosition().column());}
-        switchTurn();
     }
     //reverse reverse
     public void unEnPassant(ChessMove move, TeamColor color, boolean wasPushed) {
@@ -473,7 +475,6 @@ public class ChessGame
             board.addPiece(move.getEndPosition().row() + 1, move.getEndPosition().column(), new ChessPiece(WHITE, PAWN));
             setPush(board.getPiece(end.row() + 1, end.column()), wasPushed);
         }
-        switchTurn();
     }
     //checks true if the move was enpassant, false if it was a normal capture
     public boolean enPassantHelper(TeamColor color, ChessPosition end) {

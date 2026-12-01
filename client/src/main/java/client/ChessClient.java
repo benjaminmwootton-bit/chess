@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessGame;
 import client.websocket.NotificationHandler;
 import exception.ResponseException;
 
@@ -18,9 +19,11 @@ public class ChessClient implements NotificationHandler{
     private static WebSocketFacade ws;
     private static final ServerFacade FACADE = new ServerFacade("http://localhost:8080");
     private static int gameID;
+    private static ChessGame.TeamColor color;
 
     public ChessClient(String serverUrl) throws ResponseException{
         ws = new WebSocketFacade(serverUrl, this);
+        color = null;
     }
 
     public static void main(String[] args) throws ResponseException, IOException {
@@ -81,14 +84,15 @@ public class ChessClient implements NotificationHandler{
             return improperInput(State.SIGNEDIN);
         }
         if(cmd.equals("join")){
+            color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());
             gameID = Integer.parseInt(params[1]);
+            return FACADE.join(params);
         }
         return switch (cmd) {
             case "help" -> help(State.SIGNEDIN);
             case "logout" -> FACADE.logout();
             case "create" -> FACADE.create(params);
             case "list" -> FACADE.list();
-            case "join" -> FACADE.join(params);
             case "observe" -> FACADE.observe(params);
             case "clear" -> FACADE.clear();
             case "thermonuclear" -> warGames();
@@ -110,11 +114,23 @@ public class ChessClient implements NotificationHandler{
 
         String authToken = FACADE.getAuthToken();
 
+        if(cmd.equals("move")){
+            //ChessGame.TeamColor currentTurn = FACADE.getTeamColor();
+            ChessGame.TeamColor currentTurn = ChessGame.TeamColor.WHITE;
+            if(color == null){
+                System.out.println("Observers can't make moves");}
+            else if(currentTurn != color){
+                System.out.println("It's not your turn");
+            }
+            else{
+                ws.move(authToken, gameID, params[0]);}
+            return State.INGAME;
+        }
+
         return switch (cmd){
             case "help" -> help(State.INGAME);
             case "redraw" -> ws.redraw(authToken, gameID);
             case "leave" -> ws.leave(authToken, gameID);
-            case "move" -> ws.move(authToken, gameID, params[0]);
             case "resign" -> ws.resign(authToken, gameID);
             case "highlight" -> ws.highlight(authToken, gameID, params[0]);
             case "nuke" -> warGames();
