@@ -65,6 +65,7 @@ public class ChessGame
     }
     public void switchTurn(){whiteTurn = !whiteTurn;}
     public void endGame(){gameOver = true;}
+    public boolean isGameOver(){return gameOver;}
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
@@ -165,6 +166,10 @@ public class ChessGame
                 pushPawn(piece);}
             movePiece(piece);
             switchTurn();
+            if(piece.getTeamColor() == WHITE && isInCheck(BLACK) && isInCheckmate(BLACK)){
+                endGame();}
+            else if(piece.getTeamColor() == BLACK && isInCheck(WHITE) && isInCheckmate(WHITE)){
+                endGame();}
             turnCount++;
         }
         return this;

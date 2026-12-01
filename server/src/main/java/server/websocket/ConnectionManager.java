@@ -1,5 +1,6 @@
 package server.websocket;
 
+import java.io.IOException;
 import java.util.*;
 
 public class ConnectionManager {
@@ -29,5 +30,17 @@ public class ConnectionManager {
 
     public Set<Connection> getConnections(Integer gameID) {
         return connections.get(gameID);
+    }
+
+    public void sendMessage(Integer gameID, String username, String message) throws IOException {
+        Set<Connection> cons = connections.get(gameID);
+        if (cons == null) {
+            return;}
+        for (Connection connection : cons) {
+            if (connection.username().equals(username)) {
+                connection.session().send(message);
+                return;
+            }
+        }
     }
 }

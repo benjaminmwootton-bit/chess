@@ -21,7 +21,6 @@ public class ServerFacade
     private final String serverUrl;
     private String authToken;
     private final Map<Integer, ChessBoard> games;
-    private ChessGame.TeamColor color;
     private int gameID;
 
     public ServerFacade(String serverUrl) {
@@ -218,14 +217,7 @@ public class ServerFacade
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
                 System.out.println("Game joined!");
-                if(params[0].equalsIgnoreCase("white")){
-                    System.out.println(games.get(Integer.valueOf(params[1])));
-                }
-                else{
-                    System.out.println(games.get(Integer.valueOf(params[1])).toStringBlack());
-                }
                 gameID = Integer.parseInt(params[1]);
-                color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());
                 return State.INGAME;
             }
             if (response.statusCode() == 401) {
@@ -285,10 +277,6 @@ public class ServerFacade
 
     public String getAuthToken(){
         return authToken;
-    }
-
-    public ChessGame.TeamColor getTeamColor() {
-        return color;
     }
 
     public ChessGame.TeamColor getTurnColor() {

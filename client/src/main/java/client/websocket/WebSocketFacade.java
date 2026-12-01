@@ -70,17 +70,16 @@ public class WebSocketFacade extends Endpoint{
         return State.INGAME;
     }
 
-    public State move(String authToken, Integer gameID, String rawMove) throws ResponseException {
+    public void move(String authToken, Integer gameID, String rawMove) throws ResponseException {
         ChessMove move;
         try{
             move = translateMove(rawMove);}
         catch(Exception e){
             System.out.println(e.getMessage());
-            return State.INGAME;
+            return;
         }
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
         sendMessage(cmd);
-        return State.INGAME;
     }
 
     public State leave(String authToken, Integer gameID) throws ResponseException {

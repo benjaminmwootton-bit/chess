@@ -156,31 +156,34 @@ public class WebSocketHandler {
 
     private void redrawHelper(UserGameCommand command) throws IOException{
         int gameID = command.getGameID();
-        GameData game = dataAccess.getGame(gameID);
-        if(game == null){
-            System.out.println("Game doesn't exist");
-            return;
-        }
 
         String authToken = command.getAuthToken();
         if(authToken == null){
-            System.out.println("Not authorized");
-            return;
-        }
+            return;}
 
         String username = dataAccess.getUsernameWithAuthToken(authToken);
         if(username == null){
-            System.out.println("Username doesn't exist");
+            return;}
+
+        GameData game = dataAccess.getGame(gameID);
+        if(game == null){
+            sendError(gameID, username, "Game doesn't exist");
             return;
         }
+
+        String board;
         if(username.equals(game.blackUsername())){
-            System.out.println(dataAccess.getGame(command.getGameID()).chessGame().toStringBlack());}
+            board = dataAccess.getGame(command.getGameID()).chessGame().toStringBlack();}
         else{
-            System.out.println(dataAccess.getGame(command.getGameID()).chessGame());}
+            board = dataAccess.getGame(command.getGameID()).chessGame().toString();}
+
+        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessage(gameID, username, json);
     }
 
     //still need to disable game
-    private void resignAndLeaveHelper(UserGameCommand command, boolean leave) throws IOException {
+    private void resignAndLeaveHelper(UserGameCommand command, boolean leave) throws IOException, DataAccessException {
         int gameID = command.getGameID();
         GameData game = dataAccess.getGame(gameID);
         if(game == null){
@@ -210,15 +213,15 @@ public class WebSocketHandler {
                 }
             }
         }
-        if (connection != null) {
-            connectionManager.removeConnection(gameID, connection);}
-        else{
-            return;}
 
         Set<Connection> rest = connectionManager.getConnections(gameID);
         ServerMessage message;
         if(leave){
             message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has left the game");
+            if(game.whiteUsername() != null && game.whiteUsername().equals(username)){
+                dataAccess.updateGame(new GameData(gameID, null, game.blackUsername(), game.gameName(), game.chessGame(), game.currentTurn()));}
+            else if(game.blackUsername() != null && game.blackUsername().equals(username)){
+                dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), null, game.gameName(), game.chessGame(), game.currentTurn()));}
         }
         else{
             message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has resigned the game");}
@@ -233,6 +236,9 @@ public class WebSocketHandler {
         }
         if(!leave){
             connection.session().send(json);}
+
+        if (connection != null) {
+            connectionManager.removeConnection(gameID, connection);}
     }
 
     public String highlightedBoard(ChessBoard board, Collection<ChessPosition> squares)
@@ -289,5 +295,11 @@ public class WebSocketHandler {
         str.append(" ");
         str.append("\u001b[0m");
         return str.toString();
+    }
+
+    private void sendError(int gameID, String username, String error) throws IOException {
+        ServerMessage message = new ServerMessage(ServerMessageType.ERROR, error);
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessage(gameID, username, json);
     }
 }

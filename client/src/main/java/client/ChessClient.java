@@ -5,7 +5,6 @@ import client.websocket.NotificationHandler;
 import exception.ResponseException;
 
 import client.websocket.WebSocketFacade;
-import server.Server;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -27,14 +26,10 @@ public class ChessClient implements NotificationHandler{
     }
 
     public static void main(String[] args) throws ResponseException, IOException {
-        Server server = new Server();
-        server.run(8080);
-
         ChessClient chessClient = new ChessClient("http://localhost:8080");
-
-        System.out.println("♕ 240 Chess Client: ♙");
-        System.out.println("Shall we play a game? Type Help to get started");
         Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Shall we play a game? Type Help to get started");
 
         State state = State.SIGNEDOUT;
         while (!state.equals(State.QUIT)) {
@@ -72,7 +67,7 @@ public class ChessClient implements NotificationHandler{
         };
     }
 
-    private static State handlePostLogin(String input) {
+    private static State handlePostLogin(String input) throws ResponseException, IOException {
         String[] tokens = input.toLowerCase().split(" ");
         String cmd;
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
@@ -86,7 +81,12 @@ public class ChessClient implements NotificationHandler{
         if(cmd.equals("join")){
             color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());
             gameID = Integer.parseInt(params[1]);
-            return FACADE.join(params);
+            if(FACADE.join(params) == State.SIGNEDIN){
+                return State.SIGNEDIN;}
+            String authToken = FACADE.getAuthToken();
+            ws.connect(authToken, gameID);
+            ws.redraw(authToken, gameID);
+            return State.INGAME;
         }
         return switch (cmd) {
             case "help" -> help(State.SIGNEDIN);
@@ -210,7 +210,7 @@ public class ChessClient implements NotificationHandler{
     public void notify(ServerMessage message) {
         ServerMessage.ServerMessageType messageType = message.getServerMessageType();
         if(messageType == LOAD_GAME){
-            System.out.println("Game Loaded");}
+            System.out.println(message.getMessage());}
         else if (messageType == NOTIFICATION){
             System.out.println(message.getMessage());}
         else if(messageType == ERROR){
