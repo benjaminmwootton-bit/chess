@@ -263,7 +263,7 @@ public class WebSocketHandler {
     public String toStringHelper(int i, int x, ChessBoard board, Collection<ChessPosition> squares)
     {
         StringBuilder str = new StringBuilder();
-        if(squares.contains(new ChessPosition(i,x))) {
+        if(squares.contains(new ChessPosition(i + 1,x + 1))) {
             str.append("\u001b[102m");
         }
         else {
@@ -273,13 +273,14 @@ public class WebSocketHandler {
                 str.append("\u001b[44m");
             }
         }
-        if (board.getPiece(i,x) != null) {
-            if (board.getPiece(i,x).getTeamColor() == WHITE) {
+        ChessPiece piece = board.getPiece(i + 1, x + 1);
+        if (piece != null) {
+            if (piece.getTeamColor() == WHITE) {
                 str.append("\u001b[31m");}
             else {
                 str.append("\u001b[30m");}
             str.append(" ");
-            str.append(board.getPiece(i,x));
+            str.append(piece);
         }
         else {
             str.append("  ");}

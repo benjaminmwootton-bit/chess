@@ -124,6 +124,6 @@ public class WebSocketFacade extends Endpoint{
         if(rawSquare.length() != 2 || rawSquare.charAt(0) > 'h' || rawSquare.charAt(0) < 'a' || rawSquare.charAt(1) < '1' || rawSquare.charAt(1) > '8'){
             throw new IllegalArgumentException("Invalid square format");
         }
-        return new int[]{rawSquare.charAt(0) - 'a' + 1, rawSquare.charAt(1)};
+        return new int[]{Character.getNumericValue(rawSquare.charAt(1)), rawSquare.charAt(0) - 'a' + 1};
     }
 }
