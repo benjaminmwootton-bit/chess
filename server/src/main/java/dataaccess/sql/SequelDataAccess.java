@@ -177,7 +177,7 @@ public class SequelDataAccess implements DataAccess
             }
             String statement2 = "INSERT INTO games (GameData) VALUES (?)";
             try (var preparedStatement = conn.prepareStatement(statement2, Statement.RETURN_GENERATED_KEYS)) {
-                String json = new Gson().toJson(new GameData(gameCount+1,null,null,gameName,new ChessGame()));
+                String json = new Gson().toJson(new GameData(gameCount+1,null,null,gameName,new ChessGame(), ChessGame.TeamColor.WHITE));
                 preparedStatement.setString(1, json);
                 preparedStatement.executeUpdate();
                 try(var generateKeys = preparedStatement.getGeneratedKeys()) {
@@ -273,13 +273,13 @@ public class SequelDataAccess implements DataAccess
         GameData newGame;
         if(color == ChessGame.TeamColor.WHITE) {
             if(game.whiteUsername() == null){
-                newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame());}
+                newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame(),game.currentTurn());}
             else{
                 throw new DataAccessException("White team already full");}
         }
         else {
             if(game.blackUsername() == null){
-            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame());}
+            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame(),game.currentTurn());}
             else{
                 throw new DataAccessException("Black team already full");}
         }

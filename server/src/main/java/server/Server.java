@@ -39,6 +39,7 @@ public class Server
         listGamesRoute(service);
         createGameRoute(service);
         joinGameRoute(service);
+        getGameRoute(service);
         webSocketRoute(service);
     }
 
@@ -194,6 +195,28 @@ public class Server
                 context.json(Map.of("message", "Error: " + e.getMessage()));
             } catch (AlreadyTakenException e) {
                 context.status(403);
+                context.json(Map.of("message", "Error: " + e.getMessage()));
+            } catch (Exception e) {
+                context.status(500);
+                context.json(Map.of("message", "Error: " + e.getMessage()));
+            }
+        });
+    }
+
+    private void getGameRoute(Service service) {
+        javalin.get("/game/{gameID}", context -> {
+            try {
+                String authToken = context.header("authorization");
+                int gameID = Integer.parseInt(context.pathParam("gameID"));
+                GetGameRequest request = new GetGameRequest(authToken, gameID);
+                GetGameResult result = service.getGame(request);
+                context.status(200);
+                context.json(result);
+            } catch (BadRequestException e) {
+                context.status(400);
+                context.json(Map.of("message", "Error: " + e.getMessage()));
+            } catch (UnauthorizedException e) {
+                context.status(401);
                 context.json(Map.of("message", "Error: " + e.getMessage()));
             } catch (Exception e) {
                 context.status(500);

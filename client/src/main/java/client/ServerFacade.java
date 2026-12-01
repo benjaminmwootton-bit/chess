@@ -5,6 +5,7 @@ import chess.ChessGame;
 import client.requestsandresults.*;
 import com.google.gson.Gson;
 import model.GameData;
+import service.requestsandresults.GetGameResult;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -20,6 +21,7 @@ public class ServerFacade
     private final String serverUrl;
     private String authToken;
     private final Map<Integer, ChessBoard> games;
+    private ChessGame.TeamColor color;
     private int gameID;
 
     public ServerFacade(String serverUrl) {
@@ -152,7 +154,6 @@ public class ServerFacade
     }
 
     public State list() {
-        ListGamesRequest request = new ListGamesRequest(authToken);
         HttpRequest httpRequest = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + "/game"))
                 .header("Content-Type", "application/json")
@@ -223,6 +224,8 @@ public class ServerFacade
                 else{
                     System.out.println(games.get(Integer.valueOf(params[1])).toStringBlack());
                 }
+                gameID = Integer.parseInt(params[1]);
+                color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());
                 return State.INGAME;
             }
             if (response.statusCode() == 401) {
@@ -282,5 +285,36 @@ public class ServerFacade
 
     public String getAuthToken(){
         return authToken;
+    }
+
+    public ChessGame.TeamColor getTeamColor() {
+        return color;
+    }
+
+    public ChessGame.TeamColor getTurnColor() {
+        HttpRequest httpRequest = HttpRequest.newBuilder()
+                .uri(URI.create(serverUrl + "/game/" + gameID))
+                .header("Content-Type", "application/json")
+                .header("authorization", authToken)
+                .GET()
+                .build();
+        try {
+            HttpResponse<String> response = client.send(
+                    httpRequest,
+                    HttpResponse.BodyHandlers.ofString()
+            );
+            if (response.statusCode() == 200) {
+                GetGameResult result = gson.fromJson(response.body(), GetGameResult.class);
+                return result.game().currentTurn();
+            }
+            if (response.statusCode() == 401) {
+                System.out.println("You are not authorized");
+            } else {
+                System.out.println("Could not retrieve game: " + response.body());
+            }
+        } catch (Exception e) {
+            System.out.println("Could not connect to server: " + e.getMessage());
+        }
+        return null;
     }
 }

@@ -115,8 +115,7 @@ public class ChessClient implements NotificationHandler{
         String authToken = FACADE.getAuthToken();
 
         if(cmd.equals("move")){
-            //ChessGame.TeamColor currentTurn = FACADE.getTeamColor();
-            ChessGame.TeamColor currentTurn = ChessGame.TeamColor.WHITE;
+            ChessGame.TeamColor currentTurn = FACADE.getTurnColor();
             if(color == null){
                 System.out.println("Observers can't make moves");}
             else if(currentTurn != color){

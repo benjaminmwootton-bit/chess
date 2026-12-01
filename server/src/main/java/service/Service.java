@@ -87,4 +87,10 @@ public class Service
         dataAccess.joinGame(request.gameID(),dataAccess.getUsernameWithAuthToken(request.authToken()),request.playerColor());
         return new JoinGameResult(true);
     }
+
+    public GetGameResult getGame(GetGameRequest request) throws DataAccessException {
+        if(request == null || request.authToken() == null || !dataAccess.gameExists(request.gameID())){
+            throw new BadRequestException("bad request");}
+        return new GetGameResult(dataAccess.getGame(request.gameID()));
+    }
 }

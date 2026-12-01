@@ -8,8 +8,7 @@ import server.Server;
 
 import java.util.ArrayList;
 
-import static client.State.SIGNEDIN;
-import static client.State.SIGNEDOUT;
+import static client.State.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ServerFacadeTests
@@ -83,9 +82,9 @@ public class ServerFacadeTests
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
         createNewGame();
-        assertEquals(SIGNEDIN, facade.join(new String[]{"white", "1"}));
+        assertEquals(INGAME, facade.join(new String[]{"white", "1"}));
         facade.register(new String[]{"Jack", "123password", "email"});
-        assertEquals(SIGNEDIN, facade.join(new String[]{"black", "1"}));
+        assertEquals(INGAME, facade.join(new String[]{"black", "1"}));
         assertTrue(dataAccess.gameExists(1));
         assertEquals("Ben", dataAccess.getGame(1).whiteUsername());
         assertEquals("Jack", dataAccess.getGame(1).blackUsername());

@@ -146,8 +146,10 @@ public class WebSocketHandler {
         }
         catch (InvalidMoveException e) {
             System.out.println(e.getMessage());}
-
-        dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
+        ChessGame.TeamColor turn = WHITE;
+        if(game.currentTurn() == WHITE){
+            turn = BLACK;}
+        dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame, turn));
 
         redrawHelper(command);
     }
