@@ -32,10 +32,10 @@ public class ConnectionManager {
         return connections.get(gameID);
     }
 
-    public void sendMessage(Integer gameID, String username, String message) throws IOException {
+    public void sendMessageToUser(Integer gameID, String username, String message) throws IOException {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
-            System.out.println("No connections found!");
+            System.out.println("No connections found");
             return;}
         for (Connection connection : cons) {
             if (connection.username().equals(username)) {
@@ -44,5 +44,27 @@ public class ConnectionManager {
             }
         }
         System.out.println("Could not find user: " + username);
+    }
+
+    public void sendMessageToOthers(Integer gameID, String username, String message) throws IOException {
+        Set<Connection> cons = connections.get(gameID);
+        if (cons == null) {
+            System.out.println("No connections found");
+            return;}
+        for (Connection connection : cons) {
+            if (!connection.username().equals(username)) {
+                connection.session().send(message);
+            }
+        }
+    }
+
+    public void sendMessageEveryone(Integer gameID, String message) throws IOException {
+        Set<Connection> cons = connections.get(gameID);
+        if (cons == null) {
+            System.out.println("No connections found");
+            return;}
+        for (Connection connection : cons) {
+            connection.session().send(message);
+        }
     }
 }

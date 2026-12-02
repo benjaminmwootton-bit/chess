@@ -26,9 +26,9 @@ public interface DataAccess
     //returns gameID
     int createGame(String gameName) throws DataAccessException;
     //returns gameID
-    GameData getGame(int gameID);
+    GameData getGame(int gameID) throws DataAccessException;
     //returns all gameData
-    ArrayList<GameData> listGames();
+    ArrayList<GameData> listGames() throws DataAccessException;
     boolean gameExists(int gameID) throws DataAccessException;
 
     //to join a game/make a move

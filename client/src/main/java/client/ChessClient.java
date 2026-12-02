@@ -115,10 +115,14 @@ public class ChessClient implements NotificationHandler{
         String authToken = FACADE.getAuthToken();
 
         if(cmd.equals("move")){
-            ChessGame.TeamColor currentTurn = FACADE.getTurnColor();
+            ChessGame.TeamColor turn = FACADE.getTurnColor();
+            if (turn == null) {
+                System.out.println("Unable to retrieve game. Move cancelled.");
+                return State.INGAME;
+            }
             if(color == null){
                 System.out.println("Observers can't make moves");}
-            else if(currentTurn != color){
+            else if(turn != color){
                 System.out.println("It's not your turn");
             }
             else{
@@ -141,7 +145,6 @@ public class ChessClient implements NotificationHandler{
         if (state == State.SIGNEDOUT) {
             System.out.println("Enter Help, Quit, Login, or Register");
             return State.SIGNEDOUT;
-
         }
         else if(state == State.SIGNEDIN){
             System.out.println("Enter Help, Logout, Create, List, Join, or Observe");

@@ -5,13 +5,13 @@ import chess.ChessGame;
 import client.requestsandresults.*;
 import com.google.gson.Gson;
 import model.GameData;
+import server.BadRequestException;
 import service.requestsandresults.GetGameResult;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-
 import java.util.*;
 
 public class ServerFacade
@@ -199,13 +199,32 @@ public class ServerFacade
             System.out.println("To join a game enter white/black and a gameID.");
             return State.SIGNEDIN;
         }
+
+        ChessGame.TeamColor color;
+        try{
+            color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());}
+        catch (BadRequestException e){
+            System.out.println("Invalid team color. Enter white or black");
+            return State.SIGNEDIN;
+        }
+
+        int requestedGameID;
+
+        try{
+            requestedGameID = Integer.parseInt(params[1]);}
+        catch(BadRequestException e){
+            System.out.println("Invalid GameID");
+            return State.SIGNEDIN;
+        }
+
         JoinGameRequest request;
         try{
-            request = new JoinGameRequest(authToken, ChessGame.TeamColor.valueOf(params[0].toUpperCase()), Integer.parseInt(params[1]));}
+            request = new JoinGameRequest(authToken, color, requestedGameID);}
         catch(Exception e){
             System.out.println("Invalid team color or gameID");
             return State.SIGNEDIN;
         }
+
         String json = gson.toJson(request);
         HttpRequest httpRequest = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + "/game"))
@@ -217,7 +236,7 @@ public class ServerFacade
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
                 System.out.println("Game joined!");
-                gameID = Integer.parseInt(params[1]);
+                gameID = requestedGameID;
                 return State.INGAME;
             }
             if (response.statusCode() == 401) {
@@ -236,21 +255,22 @@ public class ServerFacade
 
     public State observe(String[] params)
     {
-        ChessBoard game;
+        if(params.length != 1){
+            System.out.println("To observe a game enter a valid gameID");
+        }
+        int gameID = 0;
         try{
-            game = games.get(Integer.valueOf(params[0]));}
+            gameID = Integer.parseInt(params[0]);}
         catch(Exception e) {
             System.out.println("To observe a game enter a valid gameID");
             return State.SIGNEDIN;
         }
-        if(params.length != 1 || game == null) {
-            System.out.println("To observe a game enter a valid gameID");
+        ChessBoard game = games.get(gameID);
+        if(game == null) {
+            System.out.println("Game not found");
             return State.SIGNEDIN;
         }
-        try {
-            System.out.println(game);
-        } catch (Exception e) {
-            System.out.println("To observe a game enter a valid gameID");}
+        System.out.println(game);
         return State.SIGNEDIN;
     }
 

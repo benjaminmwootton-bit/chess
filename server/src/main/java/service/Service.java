@@ -3,6 +3,7 @@ package service;
 import chess.ChessGame;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
+import model.GameData;
 import model.UserData;
 import server.AlreadyTakenException;
 import server.BadRequestException;
@@ -57,8 +58,7 @@ public class Service
         return new LogOutResult(true);
     }
     //list games. Return listGamesResult object
-    public ListGamesResult listGames(ListGamesRequest request)
-    {
+    public ListGamesResult listGames(ListGamesRequest request) throws DataAccessException {
         if(request == null || request.authToken() == null){
             throw new BadRequestException("bad request");}
         if(!dataAccess.getAuth(request.authToken())){
@@ -84,13 +84,23 @@ public class Service
             throw new AlreadyTakenException("already taken");}
         else if (request.playerColor() == ChessGame.TeamColor.BLACK && dataAccess.getGame(request.gameID()).blackUsername() != null){
             throw new AlreadyTakenException("already taken");}
+        GameData game = dataAccess.getGame(request.gameID());
+        if (game.ended()) {
+            throw new BadRequestException("Game has already ended");}
         dataAccess.joinGame(request.gameID(),dataAccess.getUsernameWithAuthToken(request.authToken()),request.playerColor());
         return new JoinGameResult(true);
     }
 
     public GetGameResult getGame(GetGameRequest request) throws DataAccessException {
-        if(request == null || request.authToken() == null || !dataAccess.gameExists(request.gameID())){
+        if(request == null || request.authToken() == null){
             throw new BadRequestException("bad request");}
-        return new GetGameResult(dataAccess.getGame(request.gameID()));
+        if (!dataAccess.getAuth(request.authToken())) {
+            throw new UnauthorizedException("unauthorized");}
+        if (!dataAccess.gameExists(request.gameID())) {
+            throw new BadRequestException("game does not exist");}
+        GameData game = dataAccess.getGame(request.gameID());
+        if (game == null) {
+            throw new BadRequestException("game does not exist");}
+        return new GetGameResult(game);
     }
 }

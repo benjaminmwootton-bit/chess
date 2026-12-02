@@ -208,6 +208,11 @@ public class Server
             try {
                 String authToken = context.header("authorization");
                 int gameID = Integer.parseInt(context.pathParam("gameID"));
+
+                System.out.println("GET GAME REQUEST");
+                System.out.println("Game ID: " + gameID);
+                System.out.println("Auth Token Present: " + (authToken != null && !authToken.isBlank()));
+
                 GetGameRequest request = new GetGameRequest(authToken, gameID);
                 GetGameResult result = service.getGame(request);
                 context.status(200);

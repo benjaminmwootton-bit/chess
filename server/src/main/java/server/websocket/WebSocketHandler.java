@@ -73,7 +73,7 @@ public class WebSocketHandler {
             highlightHelper(command);}
     }
 
-    private void connectHelper(UserGameCommand command, WsMessageContext ctx){
+    private void connectHelper(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
         String authToken = command.getAuthToken();
         if(authToken == null){
             System.out.println("Not authorized");
@@ -108,7 +108,7 @@ public class WebSocketHandler {
         System.out.println("Connections: " + connectionManager.getConnections(gameID));
     }
 
-    private void highlightHelper(UserGameCommand command){
+    private void highlightHelper(UserGameCommand command) throws DataAccessException {
         int gameID = command.getGameID();
         GameData game = dataAccess.getGame(gameID);
         if(game == null) {
@@ -152,16 +152,35 @@ public class WebSocketHandler {
             chessGame = chessGame.makeMove(command.getMove());
         }
         catch (InvalidMoveException e) {
-            System.out.println(e.getMessage());}
+            System.out.println(e.getMessage());
+            return;
+        }
         ChessGame.TeamColor turn = WHITE;
         if(game.currentTurn() == WHITE){
             turn = BLACK;}
-        dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame, turn));
+        //check for checkmate
+        dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame, turn, false));
 
-        redrawHelper(command);
+        String authToken = command.getAuthToken();
+        if(authToken == null){
+            return;}
+
+        String username = dataAccess.getUsernameWithAuthToken(authToken);
+        if(username == null){
+            return;}
+
+        String board;
+        if(username.equals(game.blackUsername())){
+            board = dataAccess.getGame(command.getGameID()).chessGame().toStringBlack();}
+        else{
+            board = dataAccess.getGame(command.getGameID()).chessGame().toString();}
+
+        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessageEveryone(gameID, json);
     }
 
-    private void redrawHelper(UserGameCommand command) throws IOException{
+    private void redrawHelper(UserGameCommand command) throws IOException, DataAccessException {
         int gameID = command.getGameID();
 
         String authToken = command.getAuthToken();
@@ -186,7 +205,7 @@ public class WebSocketHandler {
 
         ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
         String json = new Gson().toJson(message);
-        connectionManager.sendMessage(gameID, username, json);
+        connectionManager.sendMessageToUser(gameID, username, json);
     }
 
     //still need to disable game
@@ -219,23 +238,24 @@ public class WebSocketHandler {
             }
         }
 
-        Set<Connection> rest = connectionManager.getConnections(gameID);
         ServerMessage message;
         if(leave){
             message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has left the game");
             if(game.whiteUsername() != null && game.whiteUsername().equals(username)){
-                dataAccess.updateGame(new GameData(gameID, null, game.blackUsername(), game.gameName(), game.chessGame(), game.currentTurn()));}
+                dataAccess.updateGame(new GameData(gameID, null, game.blackUsername(), game.gameName(), game.chessGame(), game.currentTurn(), game.ended()));}
             else if(game.blackUsername() != null && game.blackUsername().equals(username)){
-                dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), null, game.gameName(), game.chessGame(), game.currentTurn()));}
+                dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), null, game.gameName(), game.chessGame(), game.currentTurn(), game.ended()));}
         }
         else{
-            message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has resigned the game");}
+            message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has resigned the game");
+            dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), game.chessGame(), game.currentTurn(), true));
+        }
 
         Gson gson = new Gson();
         String json = gson.toJson(message);
 
-        if (rest != null) {
-            for (Connection c : rest) {
+        if (cons != null) {
+            for (Connection c : cons) {
                 c.session().send(json);
             }
         }
@@ -305,6 +325,6 @@ public class WebSocketHandler {
     private void sendError(int gameID, String username, String error) throws IOException {
         ServerMessage message = new ServerMessage(ServerMessageType.ERROR, error);
         String json = new Gson().toJson(message);
-        connectionManager.sendMessage(gameID, username, json);
+        connectionManager.sendMessageToUser(gameID, username, json);
     }
 }

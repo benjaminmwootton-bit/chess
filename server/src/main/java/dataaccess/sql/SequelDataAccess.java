@@ -177,11 +177,16 @@ public class SequelDataAccess implements DataAccess
             }
             String statement2 = "INSERT INTO games (GameData) VALUES (?)";
             try (var preparedStatement = conn.prepareStatement(statement2, Statement.RETURN_GENERATED_KEYS)) {
-                String json = new Gson().toJson(new GameData(gameCount+1,null,null,gameName,new ChessGame(), ChessGame.TeamColor.WHITE));
+                String json = new Gson().toJson(new GameData(gameCount+1,null,null,gameName,new ChessGame(), ChessGame.TeamColor.WHITE, false));
                 preparedStatement.setString(1, json);
                 preparedStatement.executeUpdate();
                 try(var generateKeys = preparedStatement.getGeneratedKeys()) {
                     if(generateKeys.next()) {
+
+                        int id = generateKeys.getInt(1);
+                        System.out.println("CREATED GAME ID: " + id);
+                        System.out.println("GAME EXISTS: " + gameExists(id));
+
                         return generateKeys.getInt(1);
                     }
                     else {
@@ -195,7 +200,10 @@ public class SequelDataAccess implements DataAccess
         }
     }
     //returns gameID
-    public GameData getGame(int gameID) {
+    public GameData getGame(int gameID) throws DataAccessException {
+        System.out.println("GETTING GAME ID: " + gameID);
+        System.out.println("GAME EXISTS: " + gameExists(gameID));
+
         try (Connection conn = DatabaseManager.getConnection()) {
             String statement = "Select gameData FROM games WHERE id = ?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
@@ -203,6 +211,9 @@ public class SequelDataAccess implements DataAccess
                 try (var resultSet = preparedStatement.executeQuery()) {
                     if(resultSet.next()) {
                         var json = resultSet.getString("GameData");
+
+                        System.out.println("GAME JSON: " + json);
+
                         return new Gson().fromJson(json, GameData.class);
                     }
                     return null;
@@ -214,7 +225,7 @@ public class SequelDataAccess implements DataAccess
         }
     }
     //returns all gameData
-    public ArrayList<GameData> listGames() {
+    public ArrayList<GameData> listGames() throws DataAccessException {
         ArrayList<GameData> games = new ArrayList<>();
         int i = 1;
         while(true) {
@@ -228,24 +239,18 @@ public class SequelDataAccess implements DataAccess
         return games;
     }
 
-    public boolean gameExists(int gameID) throws DataAccessException
-    {
-        int gameCount;
+    public boolean gameExists(int gameID) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
-            String statement = "SELECT MAX(id) FROM games";
+            String statement = "SELECT id FROM games WHERE id = ?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
+                preparedStatement.setInt(1, gameID);
                 try (var resultSet = preparedStatement.executeQuery()) {
-                    if (resultSet.next()) {
-                        gameCount = resultSet.getInt(1);}
-                    else {
-                        return false;}
+                    return resultSet.next();
                 }
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Database failure", e);
         }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return gameID > 0 && gameID <= gameCount;
     }
 
     //to join a game/make a move
@@ -273,13 +278,13 @@ public class SequelDataAccess implements DataAccess
         GameData newGame;
         if(color == ChessGame.TeamColor.WHITE) {
             if(game.whiteUsername() == null){
-                newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame(),game.currentTurn());}
+                newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame(),game.currentTurn(), false);}
             else{
                 throw new DataAccessException("White team already full");}
         }
         else {
             if(game.blackUsername() == null){
-            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame(),game.currentTurn());}
+            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame(),game.currentTurn(), false);}
             else{
                 throw new DataAccessException("Black team already full");}
         }

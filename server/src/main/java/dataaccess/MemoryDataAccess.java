@@ -70,7 +70,7 @@ public class MemoryDataAccess implements DataAccess
     public int createGame(String gameName)
     {
         int gameID = ++gameCount;
-        GameData gameData = new GameData(gameID,null,null,gameName, new ChessGame(), ChessGame.TeamColor.WHITE);
+        GameData gameData = new GameData(gameID,null,null,gameName, new ChessGame(), ChessGame.TeamColor.WHITE, false);
         games.put(gameID, gameData);
         return gameID;
     }
@@ -101,9 +101,9 @@ public class MemoryDataAccess implements DataAccess
         var game = getGame(gameID);
         GameData newGame;
         if(color == ChessGame.TeamColor.WHITE){
-            newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame(),game.currentTurn());}
+            newGame = new GameData(gameID,username,game.blackUsername(),game.gameName(),game.chessGame(),game.currentTurn(), false);}
         else{
-            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame(),game.currentTurn());}
+            newGame = new GameData(gameID,game.whiteUsername(),username,game.gameName(),game.chessGame(),game.currentTurn(), false);}
         try
         {
             updateGame(newGame);
