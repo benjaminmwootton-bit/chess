@@ -35,6 +35,7 @@ public class ConnectionManager {
     public void sendMessage(Integer gameID, String username, String message) throws IOException {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
+            System.out.println("No connections found!");
             return;}
         for (Connection connection : cons) {
             if (connection.username().equals(username)) {
@@ -42,5 +43,6 @@ public class ConnectionManager {
                 return;
             }
         }
+        System.out.println("Could not find user: " + username);
     }
 }

@@ -39,10 +39,14 @@ public class WebSocketHandler {
         });
 
         ws.onMessage(ctx -> {
-            String json = ctx.message();
-            Gson gson = new Gson();
-            UserGameCommand command = gson.fromJson(json, UserGameCommand.class);
-            commandHelper(command, ctx);
+            try {
+                String json = ctx.message();
+                Gson gson = new Gson();
+                UserGameCommand command = gson.fromJson(json, UserGameCommand.class);
+                commandHelper(command, ctx);
+            } catch(Exception e){
+                e.printStackTrace();
+            }
         });
 
         ws.onClose(ctx -> {
@@ -99,6 +103,9 @@ public class WebSocketHandler {
         int gameID = game.gameID();
 
         connectionManager.addConnection(gameID,new Connection(username, ctx, gameID, teamColor));
+
+        System.out.println("Connection registered for: " + username);
+        System.out.println("Connections: " + connectionManager.getConnections(gameID));
     }
 
     private void highlightHelper(UserGameCommand command){
@@ -187,9 +194,7 @@ public class WebSocketHandler {
         int gameID = command.getGameID();
         GameData game = dataAccess.getGame(gameID);
         if(game == null){
-            System.out.println("Game doesn't exist");
-            return;
-        }
+            return;}
 
         String authToken = command.getAuthToken();
         if(authToken == null){

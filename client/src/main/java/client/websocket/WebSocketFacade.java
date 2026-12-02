@@ -34,14 +34,16 @@ public class WebSocketFacade extends Endpoint{
     @Override
     public void onOpen(Session session, EndpointConfig config) {
         this.session = session;
-        session.addMessageHandler(
-                (MessageHandler.Whole<String>) message -> {
-                    Gson gson = new Gson();
-                    ServerMessage serverMessage =
-                            gson.fromJson(message, ServerMessage.class);
-                    notificationHandler.notify(serverMessage);
-                }
-        );
+        MessageHandler.Whole<String> handler =
+                new MessageHandler.Whole<String>() {
+                    @Override
+                    public void onMessage(String message) {
+                        Gson gson = new Gson();
+                        ServerMessage serverMessage = gson.fromJson(message, ServerMessage.class);
+                        notificationHandler.notify(serverMessage);
+                    }
+                };
+        session.addMessageHandler(String.class, handler);
     }
 
     public void sendMessage(UserGameCommand command) throws ResponseException {
