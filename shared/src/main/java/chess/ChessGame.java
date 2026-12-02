@@ -21,6 +21,7 @@ public class ChessGame
     private ChessBoard board;
     private int turnCount;
     private boolean gameOver;
+    private GameState state;
 
     public ChessGame() {
         whiteTurn = true;
@@ -28,6 +29,7 @@ public class ChessGame
         board.resetBoard();
         turnCount = 0;
         gameOver = false;
+        state = GameState.NORMAL;
     }
     /**
      * Sets this game's chessboard to a given board
@@ -66,13 +68,12 @@ public class ChessGame
     public void switchTurn(){whiteTurn = !whiteTurn;}
     public void endGame(){gameOver = true;}
     public boolean isGameOver(){return gameOver;}
+    public GameState getState() {return state;}
+
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
-    public enum TeamColor {
-        WHITE,
-        BLACK
-    }
+    public enum TeamColor {WHITE, BLACK}
     /**
      * Gets all valid moves for a piece at the given location
      *
@@ -166,10 +167,26 @@ public class ChessGame
                 pushPawn(piece);}
             movePiece(piece);
             switchTurn();
-            if(piece.getTeamColor() == WHITE && isInCheck(BLACK) && isInCheckmate(BLACK)){
-                endGame();}
+            if(piece.getTeamColor() == WHITE && isInCheck(BLACK)){
+                if(isInCheckmate(BLACK)) {
+                    endGame();
+                    state = GameState.CHECKMATE;
+                }
+                else{
+                    state = GameState.CHECK;}
+            }
             else if(piece.getTeamColor() == BLACK && isInCheck(WHITE) && isInCheckmate(WHITE)){
-                endGame();}
+                if(isInCheckmate(WHITE)) {
+                    endGame();
+                    state = GameState.CHECKMATE;
+                }
+                else{
+                    state = GameState.CHECK;}
+            }
+            else if(isInStalemate(piece.getTeamColor())){
+                state = GameState.STALEMATE;}
+            else{
+                state = GameState.NORMAL;}
             turnCount++;
         }
         return this;
