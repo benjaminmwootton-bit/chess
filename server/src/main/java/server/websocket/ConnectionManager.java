@@ -67,4 +67,15 @@ public class ConnectionManager {
             connection.session().send(message);
         }
     }
+
+    public void sendMessageToObservers(Integer gameID, String message) throws IOException {
+        Set<Connection> cons = connections.get(gameID);
+        if (cons == null) {
+            System.out.println("No connections found");
+            return;}
+        for (Connection connection : cons) {
+            if(connection.teamColor() == null){
+                connection.session().send(message);}
+        }
+    }
 }

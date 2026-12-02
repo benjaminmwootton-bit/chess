@@ -73,7 +73,7 @@ public class WebSocketHandler {
             highlightHelper(command);}
     }
 
-    private void connectHelper(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
+    private void connectHelper(UserGameCommand command, WsMessageContext ctx) throws DataAccessException, IOException {
         String authToken = command.getAuthToken();
         if(authToken == null){
             System.out.println("Not authorized");
@@ -103,12 +103,19 @@ public class WebSocketHandler {
         int gameID = game.gameID();
 
         connectionManager.addConnection(gameID,new Connection(username, ctx, gameID, teamColor));
-
-        System.out.println("Connection registered for: " + username);
-        System.out.println("Connections: " + connectionManager.getConnections(gameID));
+        String text;
+        if(teamColor == WHITE){
+            text = username + " has joined as White";}
+        else if (teamColor == BLACK){
+            text =  username + " has joined as Black";}
+        else{
+            text = username + " has joined as an Observer";}
+        ServerMessage message = new ServerMessage(ServerMessageType.NOTIFICATION, text);
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessageToOthers(gameID, username, json);
     }
 
-    private void highlightHelper(UserGameCommand command) throws DataAccessException {
+    private void highlightHelper(UserGameCommand command) throws DataAccessException, IOException {
         int gameID = command.getGameID();
         GameData game = dataAccess.getGame(gameID);
         if(game == null) {
@@ -134,10 +141,13 @@ public class WebSocketHandler {
         for(ChessMove move: moves){
             squares.add(move.getEndPosition());
         }
+        String board;
         if(username.equals(game.blackUsername())){
-            System.out.println(highlightedBoardBlack(chessGame.getBoard(), squares));}
+            board = highlightedBoardBlack(chessGame.getBoard(), squares);}
         else{
-            System.out.println(highlightedBoard(chessGame.getBoard(), squares));}
+            board = highlightedBoard(chessGame.getBoard(), squares);}
+        String json = new Gson().toJson(board);
+        connectionManager.sendMessageToUser(gameID, username, json);
     }
 
     private void moveHelper(UserGameCommand command) throws IOException, DataAccessException {
@@ -169,15 +179,33 @@ public class WebSocketHandler {
         if(username == null){
             return;}
 
-        String board;
-        if(username.equals(game.blackUsername())){
-            board = dataAccess.getGame(command.getGameID()).chessGame().toStringBlack();}
-        else{
-            board = dataAccess.getGame(command.getGameID()).chessGame().toString();}
+        String whiteBoard = dataAccess.getGame(command.getGameID()).chessGame().toString();
+        String blackBoard = dataAccess.getGame(command.getGameID()).chessGame().toStringBlack();
+        ServerMessage whiteBoardMessage = new ServerMessage(ServerMessageType.LOAD_GAME, whiteBoard);
+        ServerMessage blackBoardMessage = new ServerMessage(ServerMessageType.LOAD_GAME, blackBoard);
+        String whiteBoardJson = new Gson().toJson(whiteBoardMessage);
+        String blackBoardJson = new Gson().toJson(blackBoardMessage);
 
-        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
-        String json = new Gson().toJson(message);
-        connectionManager.sendMessageEveryone(gameID, json);
+        ServerMessage whiteMoveMessage = new ServerMessage(ServerMessageType.NOTIFICATION, "White made the move " + command.getMove());
+        ServerMessage blackMoveMessage = new ServerMessage(ServerMessageType.NOTIFICATION, "Black made the move " + command.getMove());
+        String whiteMoveJson = new Gson().toJson(whiteMoveMessage);
+        String blackMoveJson = new Gson().toJson(blackMoveMessage);
+
+        if(username.equals(game.whiteUsername())){
+            connectionManager.sendMessageToUser(gameID, username, whiteBoardJson);
+            String blackUsername = game.blackUsername();
+            if(blackUsername != null){
+                connectionManager.sendMessageToUser(gameID, blackUsername, blackBoardJson);
+                connectionManager.sendMessageToUser(gameID, blackUsername, whiteMoveJson);
+            }
+            connectionManager.sendMessageToObservers(gameID, whiteBoardJson);
+            connectionManager.sendMessageToUser(gameID, blackUsername, whiteMoveJson);
+        }
+        else{
+            connectionManager.sendMessageToOthers(gameID, username, whiteBoardJson);
+            connectionManager.sendMessageToOthers(gameID, username, blackMoveJson);
+            connectionManager.sendMessageToUser(gameID, username, blackBoardJson);
+        }
     }
 
     private void redrawHelper(UserGameCommand command) throws IOException, DataAccessException {
