@@ -12,7 +12,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.*;
 
 public class ServerFacade
 {
@@ -33,7 +32,7 @@ public class ServerFacade
     public State register(String[] params) {
         if(params.length != 3){
             System.out.println("To register enter your username, password, and email");
-            return State.SIGNEDOUT;
+            return State.SIGNED_OUT;
         }
         RegisterRequest request = new RegisterRequest(params[0], params[1], params[2]);
         String json = gson.toJson(request);
@@ -48,7 +47,7 @@ public class ServerFacade
                 RegisterResult result = gson.fromJson(response.body(), RegisterResult.class);
                 authToken = result.authToken();
                 System.out.println("Registered and Logged In!");
-                return State.SIGNEDIN;
+                return State.SIGNED_IN;
             }
             if (response.statusCode() == 403) {
                 System.out.println("Username already taken");
@@ -58,13 +57,13 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     public State login(String[] params) {
         if(params.length != 2){
             System.out.println("To login enter your username and password");
-            return State.SIGNEDOUT;
+            return State.SIGNED_OUT;
         }
         LogInRequest request = new LogInRequest(params[0], params[1]);
         String json = gson.toJson(request);
@@ -79,7 +78,7 @@ public class ServerFacade
                 LogInResult result = gson.fromJson(response.body(), LogInResult.class);
                 authToken = result.authToken();
                 System.out.println("Logged in!");
-                return State.SIGNEDIN;
+                return State.SIGNED_IN;
             }
             if (response.statusCode() == 401) {
                 System.out.println("Invalid username or password");
@@ -89,7 +88,7 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     public State logout() {
@@ -104,7 +103,7 @@ public class ServerFacade
             if (response.statusCode() == 200) {
                 authToken = "";
                 System.out.println("Logged Out");
-                return State.SIGNEDOUT;
+                return State.SIGNED_OUT;
             }
             else {
                 System.out.println("Logout Failed: " + response.body());
@@ -112,13 +111,13 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     public State create(String[] params) {
         if(params.length != 1){
             System.out.println("To create a game enter a game name");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
         CreateGameRequest request = new CreateGameRequest(authToken, params[0]);
         String json = gson.toJson(request);
@@ -136,7 +135,7 @@ public class ServerFacade
                 board.resetBoard();
                 System.out.println(board);
                 System.out.println("Game Created!\nGameID: " + gameID);
-                return State.SIGNEDIN;
+                return State.SIGNED_IN;
             }
             if (response.statusCode() == 401) {
                 System.out.println("You are not authorized");
@@ -146,7 +145,7 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDIN;
+        return State.SIGNED_IN;
     }
 
     public State list() {
@@ -162,7 +161,7 @@ public class ServerFacade
                 ListGamesResult result = gson.fromJson(response.body(), ListGamesResult.class);
                 if(result.games() == null){
                     System.out.println("There are currently no games");
-                    return State.SIGNEDIN;
+                    return State.SIGNED_IN;
                 }
                 int x = 1;
                 for(GameData game : result.games()) {
@@ -178,7 +177,7 @@ public class ServerFacade
                 }
                 if(result.games().isEmpty()){
                     System.out.println("There are currently no games");}
-                return State.SIGNEDIN;
+                return State.SIGNED_IN;
             }
             if (response.statusCode() == 401) {
                 System.out.println("You are not authorized");
@@ -188,13 +187,13 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDIN;
+        return State.SIGNED_IN;
     }
 
     public State join(String[] params) {
         if(params.length != 2){
             System.out.println("To join a game enter white/black and a gameID.");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
 
         ChessGame.TeamColor color;
@@ -202,7 +201,7 @@ public class ServerFacade
             color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());}
         catch (BadRequestException e){
             System.out.println("Invalid team color. Enter white or black");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
 
         int requestedGameID;
@@ -211,7 +210,7 @@ public class ServerFacade
             requestedGameID = Integer.parseInt(params[1]);}
         catch(BadRequestException e){
             System.out.println("Invalid GameID");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
 
         JoinGameRequest request;
@@ -219,7 +218,7 @@ public class ServerFacade
             request = new JoinGameRequest(authToken, color, requestedGameID);}
         catch(Exception e){
             System.out.println("Invalid team color or gameID");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
 
         String json = gson.toJson(request);
@@ -247,7 +246,7 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDIN;
+        return State.SIGNED_IN;
     }
 
     public State clear() {
@@ -261,14 +260,14 @@ public class ServerFacade
             if (response.statusCode() == 200) {
                 authToken = "";
                 System.out.println("Deleted");
-                return State.SIGNEDOUT;
+                return State.SIGNED_OUT;
             } else {
                 System.out.println("Deletion failed: " + response.body());
             }
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     public String getAuthToken(){

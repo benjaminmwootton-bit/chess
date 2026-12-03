@@ -3,7 +3,6 @@ package server.websocket;
 import chess.ChessGame;
 import io.javalin.websocket.WsContext;
 
-import java.io.IOException;
 import java.util.*;
 
 public class ConnectionManager {
@@ -17,15 +16,6 @@ public class ConnectionManager {
         cons.add(connection);
     }
 
-    public void removeConnection(Integer gameID, Connection connection){
-        Set<Connection> cons = connections.get(gameID);
-        if(cons != null) {
-            connections.get(gameID).remove(connection);
-            if(cons.isEmpty()){
-                connections.remove(gameID);
-            }
-        }
-    }
     public void removeConnection(WsContext ctx) {
         String sessionId = ctx.sessionId();
         for (Integer gameID : new HashSet<>(connections.keySet())) {
@@ -42,7 +32,7 @@ public class ConnectionManager {
         return connections.get(gameID);
     }
 
-    public void sendMessageToUser(Integer gameID, String username, String message) throws IOException {
+    public void sendMessageToUser(Integer gameID, String username, String message) {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
             System.out.println("No connections found");
@@ -56,7 +46,7 @@ public class ConnectionManager {
         System.out.println("Could not find user: " + username);
     }
 
-    public void sendMessageToOthers(Integer gameID, String username, String message) throws IOException {
+    public void sendMessageToOthers(Integer gameID, String username, String message) {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
             return;}
@@ -68,7 +58,7 @@ public class ConnectionManager {
             connections.remove(gameID);}
     }
 
-    public void sendMessageEveryone(Integer gameID, String message) throws IOException {
+    public void sendMessageEveryone(Integer gameID, String message) {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
             System.out.println("No connections found");
@@ -78,7 +68,7 @@ public class ConnectionManager {
         }
     }
 
-    public void sendMessageToObservers(Integer gameID, String message) throws IOException {
+    public void sendMessageToObservers(Integer gameID, String message) {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
             System.out.println("No connections found");

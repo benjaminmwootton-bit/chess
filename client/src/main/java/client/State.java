@@ -1,3 +1,3 @@
 package client;
 
-public enum State {SIGNEDOUT, SIGNEDIN, INGAME, QUIT}
+public enum State {SIGNED_OUT, SIGNED_IN, INGAME, QUIT}

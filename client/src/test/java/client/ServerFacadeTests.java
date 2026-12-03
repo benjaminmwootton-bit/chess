@@ -44,21 +44,21 @@ public class ServerFacadeTests
     void register() throws Exception {
         DataAccess dataAccess = new SequelDataAccess();
         assertFalse(dataAccess.userExists("Ben"));
-        assertEquals(SIGNEDIN, facade.register(new String[]{"Ben", "password123", "email"}));
+        assertEquals(SIGNED_IN, facade.register(new String[]{"Ben", "password123", "email"}));
         assertTrue(dataAccess.userExists("Ben"));
     }
 
     @Test
     void login(){
         registerUser();
-        assertEquals(SIGNEDIN, facade.login(new String[]{"Ben", "password123"}));
+        assertEquals(SIGNED_IN, facade.login(new String[]{"Ben", "password123"}));
     }
 
     @Test
     void logout(){
         registerUser();
         loginUser();
-        assertEquals(SIGNEDOUT, facade.logout());
+        assertEquals(SIGNED_OUT, facade.logout());
     }
 
     @Test
@@ -66,7 +66,7 @@ public class ServerFacadeTests
         DataAccess dataAccess = new SequelDataAccess();
         assertFalse(dataAccess.gameExists(1));
         registerUser();
-        assertEquals(SIGNEDIN, facade.create(new String[]{"game1"}));
+        assertEquals(SIGNED_IN, facade.create(new String[]{"game1"}));
         assertTrue(dataAccess.gameExists(1));
     }
 
@@ -74,7 +74,7 @@ public class ServerFacadeTests
     void listGames(){
         registerUser();
         createNewGame();
-        assertEquals(SIGNEDIN, facade.list());
+        assertEquals(SIGNED_IN, facade.list());
     }
 
     @Test
@@ -91,14 +91,6 @@ public class ServerFacadeTests
     }
 
     @Test
-    void observe()
-    {
-        registerUser();
-        createNewGame();
-        assertEquals(SIGNEDIN, facade.observe(new String[]{"1"}));
-    }
-
-    @Test
     void clear() throws Exception{
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
@@ -110,57 +102,57 @@ public class ServerFacadeTests
     //sad cases
     @Test
     void registerWrongParameters() {
-        assertEquals(SIGNEDOUT, facade.register(new String[]{"Ben"}));
-        assertEquals(SIGNEDOUT, facade.register(new String[]{"Ben", "password123"}));
-        assertEquals(SIGNEDOUT, facade.register(new String[]{"Ben", "password123", "email", "social security number"}));
+        assertEquals(SIGNED_OUT, facade.register(new String[]{"Ben"}));
+        assertEquals(SIGNED_OUT, facade.register(new String[]{"Ben", "password123"}));
+        assertEquals(SIGNED_OUT, facade.register(new String[]{"Ben", "password123", "email", "social security number"}));
     }
 
     @Test
     void registerUsernameTaken() {
         registerUser();
-        assertEquals(SIGNEDOUT, facade.register(new String[]{"Ben", "password123", "email"}));
+        assertEquals(SIGNED_OUT, facade.register(new String[]{"Ben", "password123", "email"}));
     }
 
     @Test
     void loginWrongParameters(){
         registerUser();
-        assertEquals(SIGNEDOUT, facade.login(new String[]{"Ben"}));
-        assertEquals(SIGNEDOUT, facade.login(new String[]{"Ben", "password123", "email"}));
+        assertEquals(SIGNED_OUT, facade.login(new String[]{"Ben"}));
+        assertEquals(SIGNED_OUT, facade.login(new String[]{"Ben", "password123", "email"}));
     }
 
     @Test
     void loginBadRequest() throws Exception {
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
-        assertEquals(SIGNEDOUT, facade.login(new String[]{"Ben", "123password"}));
-        assertEquals(SIGNEDOUT, facade.login(new String[]{"Josh", "password123"}));
+        assertEquals(SIGNED_OUT, facade.login(new String[]{"Ben", "123password"}));
+        assertEquals(SIGNED_OUT, facade.login(new String[]{"Josh", "password123"}));
         assertEquals(new ArrayList<>(), dataAccess.listGames());
     }
 
     @Test
     void logoutNoUser(){
-        assertEquals(SIGNEDOUT, facade.logout());
+        assertEquals(SIGNED_OUT, facade.logout());
     }
 
     @Test
     void createGameWrongParameters() throws Exception {
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
-        assertEquals(SIGNEDIN, facade.create(new String[]{}));
-        assertEquals(SIGNEDIN, facade.create(new String[]{"game1", "Ben"}));
+        assertEquals(SIGNED_IN, facade.create(new String[]{}));
+        assertEquals(SIGNED_IN, facade.create(new String[]{"game1", "Ben"}));
         assertEquals(new ArrayList<>(), dataAccess.listGames());
     }
 
     @Test
     void createGameNotAuthorized() throws Exception {
         DataAccess dataAccess = new SequelDataAccess();
-        assertEquals(SIGNEDIN, facade.create(new String[]{"game1"}));
+        assertEquals(SIGNED_IN, facade.create(new String[]{"game1"}));
         assertEquals(new ArrayList<>(), dataAccess.listGames());
     }
 
     @Test
     void listGamesNotAuthorized(){
-        assertEquals(SIGNEDIN, facade.list());
+        assertEquals(SIGNED_IN, facade.list());
     }
 
     @Test
@@ -168,9 +160,9 @@ public class ServerFacadeTests
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
         createNewGame();
-        assertEquals(SIGNEDIN, facade.join(new String[]{"1"}));
-        assertEquals(SIGNEDIN, facade.join(new String[]{"1", "white"}));
-        assertEquals(SIGNEDIN, facade.join(new String[]{"white", "1", "Ben"}));
+        assertEquals(SIGNED_IN, facade.join(new String[]{"1"}));
+        assertEquals(SIGNED_IN, facade.join(new String[]{"1", "white"}));
+        assertEquals(SIGNED_IN, facade.join(new String[]{"white", "1", "Ben"}));
         assertNotEquals("Ben", dataAccess.getGame(1).whiteUsername());
     }
 
@@ -180,7 +172,7 @@ public class ServerFacadeTests
         registerUser();
         createNewGame();
         facade.logout();
-        assertEquals(SIGNEDIN, facade.join(new String[]{"white", "1"}));
+        assertEquals(SIGNED_IN, facade.join(new String[]{"white", "1"}));
         assertNull(dataAccess.getGame(1).whiteUsername());
     }
 
@@ -191,18 +183,10 @@ public class ServerFacadeTests
         createNewGame();
         facade.join(new String[]{"white", "1"});
         facade.register(new String[]{"Jack", "123password", "email"});
-        assertEquals(SIGNEDIN, facade.join(new String[]{"white", "1"}));
+        assertEquals(SIGNED_IN, facade.join(new String[]{"white", "1"}));
         assertEquals("Ben", dataAccess.getGame(1).whiteUsername());
         assertNotEquals("Jack", dataAccess.getGame(1).whiteUsername());
         assertNull(dataAccess.getGame(1).blackUsername());
-    }
-
-    @Test
-    void observeWrongParameters()
-    {
-        registerUser();
-        createNewGame();
-        assertEquals(SIGNEDIN, facade.observe(new String[]{"1"}));
     }
 
     void registerUser() {

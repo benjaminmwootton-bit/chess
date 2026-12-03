@@ -40,7 +40,7 @@ public class Server
         createGameRoute(service);
         joinGameRoute(service);
         getGameRoute(service);
-        webSocketRoute(service);
+        webSocketRoute();
     }
 
     public int run(int desiredPort)
@@ -225,7 +225,7 @@ public class Server
         });
     }
 
-    private void webSocketRoute(Service service) {
+    private void webSocketRoute() {
         javalin.ws("/ws", ws ->
         {
             try {

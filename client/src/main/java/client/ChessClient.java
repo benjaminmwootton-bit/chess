@@ -32,18 +32,17 @@ public class ChessClient implements NotificationHandler{
 
         System.out.println("Shall we play a game? Type Help to get started");
 
-        State state = State.SIGNEDOUT;
+        State state = State.SIGNED_OUT;
         while (!state.equals(State.QUIT)) {
-            String input = scanner.nextLine();
-            if (state == State.SIGNEDOUT) {
-                state = handlePreLogin(input);
-            }
-            else if (state == State.SIGNEDIN){
-                state = handlePostLogin(input);
-            }
+            String input = scanner.nextLine().trim();
+            if(input.isEmpty()){
+               continue;}
+            if (state == State.SIGNED_OUT) {
+                state = handlePreLogin(input);}
+            else if (state == State.SIGNED_IN){
+                state = handlePostLogin(input);}
             else if(state == State.INGAME){
-                state = handleInGame(input);
-            }
+                state = handleInGame(input);}
         }
         System.out.println("Goodbye :)");
     }
@@ -53,18 +52,16 @@ public class ChessClient implements NotificationHandler{
         String cmd;
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
         if (tokens.length > 0) {
-            cmd = tokens[0];
-        }
+            cmd = tokens[0];}
         else {
-            return improperInput(State.SIGNEDOUT);
-        }
+            return improperInput(State.SIGNED_OUT);}
         return switch (cmd) {
-            case "help" -> help(State.SIGNEDOUT);
+            case "help" -> help(State.SIGNED_OUT);
             case "quit", "exit" -> quit();
             case "login" -> FACADE.login(params);
             case "register" -> FACADE.register(params);
             case "love" -> warGames(); //Love to. How about Global Thermonuclear War?
-            default -> improperInput(State.SIGNEDOUT);
+            default -> improperInput(State.SIGNED_OUT);
         };
     }
 
@@ -74,48 +71,51 @@ public class ChessClient implements NotificationHandler{
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
         if (tokens.length > 0) {
-            cmd = tokens[0];
-        }
+            cmd = tokens[0];}
         else {
-            return improperInput(State.SIGNEDIN);
-        }
+            return improperInput(State.SIGNED_IN);}
         if(cmd.equals("join")){
+            if(params.length != 2){
+                System.out.println("To join a game enter white/black and a gameID");
+                return State.SIGNED_IN;
+            }
             color = ChessGame.TeamColor.valueOf(params[0].toUpperCase());
             gameID = Integer.parseInt(params[1]);
-            if(FACADE.join(params) == State.SIGNEDIN){
-                return State.SIGNEDIN;}
+            if(FACADE.join(params) == State.SIGNED_IN){
+                return State.SIGNED_IN;}
             String authToken = FACADE.getAuthToken();
             ws.connect(authToken, gameID);
             ws.redraw(authToken, gameID);
             return State.INGAME;
         }
         return switch (cmd) {
-            case "help" -> help(State.SIGNEDIN);
+            case "help" -> help(State.SIGNED_IN);
             case "logout" -> FACADE.logout();
             case "create" -> FACADE.create(params);
             case "list" -> FACADE.list();
             case "observe" -> observeHelper(params);
             case "clear" -> FACADE.clear();
             case "thermonuclear" -> warGames();
-            default -> improperInput(State.SIGNEDIN);
+            default -> improperInput(State.SIGNED_IN);
         };
     }
 
     private static State observeHelper(String[] params) throws ResponseException, IOException {
         if (params.length != 1) {
             System.out.println("To observe a game enter a gameID.");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
 
         try {
             gameID = Integer.parseInt(params[0]);
         } catch (BadRequestException e) {
             System.out.println("Invalid GameID");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
+        color = ChessGame.TeamColor.OBSERVER;
 
-        if (FACADE.join(new String[]{"OBSERVER", params[0]}) == State.SIGNEDIN) {
-            return State.SIGNEDIN;}
+        if (FACADE.join(new String[]{"OBSERVER", params[0]}) == State.SIGNED_IN) {
+            return State.SIGNED_IN;}
 
         String authToken = FACADE.getAuthToken();
         ws.connect(authToken, gameID);
@@ -129,11 +129,9 @@ public class ChessClient implements NotificationHandler{
         String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
 
         if (tokens.length > 0) {
-            cmd = tokens[0];
-        }
+            cmd = tokens[0];}
         else{
-            return improperInput(State.INGAME);
-        }
+            return improperInput(State.INGAME);}
 
         String authToken = FACADE.getAuthToken();
 
@@ -146,8 +144,7 @@ public class ChessClient implements NotificationHandler{
             if(color == ChessGame.TeamColor.OBSERVER){
                 System.out.println("Observers can't make moves");}
             else if(turn != color){
-                System.out.println("It's not your turn");
-            }
+                System.out.println("It's not your turn");}
             else{
                 ws.move(authToken, gameID, params[0]);}
             return State.INGAME;
@@ -165,13 +162,13 @@ public class ChessClient implements NotificationHandler{
     }
 
     private static State improperInput(State state) {
-        if (state == State.SIGNEDOUT) {
+        if (state == State.SIGNED_OUT) {
             System.out.println("Enter Help, Quit, Login, or Register");
-            return State.SIGNEDOUT;
+            return State.SIGNED_OUT;
         }
-        else if(state == State.SIGNEDIN){
+        else if(state == State.SIGNED_IN){
             System.out.println("Enter Help, Logout, Create, List, Join, or Observe");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
         else if(state == State.INGAME){
             System.out.println("Enter Help, Redraw, Leave, Move, Resign, or Highlight");
@@ -189,19 +186,19 @@ public class ChessClient implements NotificationHandler{
             System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
             System.out.println("leave - Leaves the game without resigning");
         }
-        else if (state == State.SIGNEDOUT) {
+        else if (state == State.SIGNED_OUT) {
             System.out.println("quit - Quits the Program");
             System.out.println("login <username> <password> - Logs into the Program");
             System.out.println("register <username> <password> <email> - Registers a New User");
-            return State.SIGNEDOUT;
+            return State.SIGNED_OUT;
         }
-        else if (state == State.SIGNEDIN){
+        else if (state == State.SIGNED_IN){
             System.out.println("logout - Logs you out");
             System.out.println("create <name> - Creates a new Chess Game");
             System.out.println("list - Lists all Chess Games");
             System.out.println("join <white/black> <gameID>  - Join a Chess Game");
             System.out.println("observe <gameID> - Observe a Chess Game");
-            return State.SIGNEDIN;
+            return State.SIGNED_IN;
         }
         else if(state == State.INGAME){
             System.out.println("move <chess move> - Make a chess move. Ex:e2e4");
@@ -213,7 +210,7 @@ public class ChessClient implements NotificationHandler{
         }
         else{
             return State.QUIT;}
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     private static State quit()
@@ -235,17 +232,24 @@ public class ChessClient implements NotificationHandler{
         while (!city.equals("Utah")) {
             city = scanner.nextLine();//Las Vegas
         }
-        return State.SIGNEDOUT;
+        return State.SIGNED_OUT;
     }
 
     @Override
     public void notify(ServerMessage message) {
         ServerMessage.ServerMessageType messageType = message.getServerMessageType();
-        if(messageType == LOAD_GAME){
+        if (messageType == LOAD_GAME) {
+            ChessGame game = message.getGame();
+            if (game != null) {
+                if(color == ChessGame.TeamColor.BLACK){
+                    System.out.println(game.getBoard().toStringBlack());}
+                else{
+                    System.out.println(game.getBoard().toString());}
+            }
+        }
+        else if (messageType == NOTIFICATION) {
             System.out.println(message.getMessage());}
-        else if (messageType == NOTIFICATION){
-            System.out.println(message.getMessage());}
-        else if(messageType == ERROR){
-            System.out.println("Error: " + message.getMessage());}
+        else if (messageType == ERROR) {
+            System.out.println("Error: " + message.getErrorMessage());}
     }
 }

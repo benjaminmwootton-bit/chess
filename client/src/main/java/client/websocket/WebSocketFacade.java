@@ -87,13 +87,13 @@ public class WebSocketFacade extends Endpoint{
     public State leave(String authToken, Integer gameID) throws ResponseException {
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
         sendMessage(cmd);
-        return State.SIGNEDIN;
+        return State.SIGNED_IN;
     }
 
     public State resign(String authToken, Integer gameID) throws ResponseException {
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
         sendMessage(cmd);
-        return State.SIGNEDIN;
+        return State.SIGNED_IN;
     }
 
     public State highlight(String authToken, Integer gameID, String rawSquare) throws ResponseException {
