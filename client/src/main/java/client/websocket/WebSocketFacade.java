@@ -87,6 +87,7 @@ public class WebSocketFacade extends Endpoint{
     public State leave(String authToken, Integer gameID) throws ResponseException {
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
         sendMessage(cmd);
+        System.out.println("You have left the game");
         return State.SIGNED_IN;
     }
 
@@ -123,7 +124,7 @@ public class WebSocketFacade extends Endpoint{
 
     private int[] translateSquare(String rawSquare){
         if(rawSquare == null || !rawSquare.matches("[a-h][1-8]")){
-            throw new IllegalArgumentException("Invalid square format");
+            throw new IllegalArgumentException("Invalid square format. Correct example e2");
         }
         return new int[]{Character.getNumericValue(rawSquare.charAt(1)), rawSquare.charAt(0) - 'a' + 1};
     }

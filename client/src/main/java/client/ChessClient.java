@@ -85,7 +85,6 @@ public class ChessClient implements NotificationHandler{
                 return State.SIGNED_IN;}
             String authToken = FACADE.getAuthToken();
             ws.connect(authToken, gameID);
-            ws.redraw(authToken, gameID);
             return State.INGAME;
         }
         return switch (cmd) {
@@ -119,7 +118,6 @@ public class ChessClient implements NotificationHandler{
 
         String authToken = FACADE.getAuthToken();
         ws.connect(authToken, gameID);
-        ws.redraw(authToken, gameID);
         return State.INGAME;
     }
 
@@ -144,14 +142,25 @@ public class ChessClient implements NotificationHandler{
             if(color == OBSERVER){
                 System.out.println("Observers can't make moves");}
             else{
-                ws.move(authToken, gameID, params[0]);}
+                if (params.length != 1) {
+                    System.out.println("To make a move type move then a valid chess  move. Example move e2e4");
+                    return State.INGAME;
+                }
+                ws.move(authToken, gameID, params[0]);
+            }
             return State.INGAME;
         }
-
+        if(cmd.equals("highlight") && params.length != 1){
+            System.out.println("To highlight a pieces moves enter a square with a piece. Example e2");
+            return State.INGAME;
+        }
         return switch (cmd){
             case "help" -> help(State.INGAME);
             case "redraw" -> ws.redraw(authToken, gameID);
-            case "leave" -> ws.leave(authToken, gameID);
+            case "leave" -> {
+                color = null;
+                yield ws.leave(authToken, gameID);
+            }
             case "resign" -> ws.resign(authToken, gameID);
             case "highlight" -> ws.highlight(authToken, gameID, params[0]);
             case "nuke" -> warGames();
@@ -183,12 +192,7 @@ public class ChessClient implements NotificationHandler{
 
     private static State help(State state) {
         System.out.println("help - gives possible commands");
-        if(color == OBSERVER){
-            System.out.println("redraw - Redraws the Chess Board");
-            System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
-            System.out.println("leave - Leaves the game without resigning");
-        }
-        else if (state == State.SIGNED_OUT) {
+        if (state == State.SIGNED_OUT) {
             System.out.println("quit - Quits the Program");
             System.out.println("login <username> <password> - Logs into the Program");
             System.out.println("register <username> <password> <email> - Registers a New User");
@@ -203,6 +207,12 @@ public class ChessClient implements NotificationHandler{
             return State.SIGNED_IN;
         }
         else if(state == State.INGAME){
+            if(color == OBSERVER){
+                System.out.println("redraw - Redraws the Chess Board");
+                System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
+                System.out.println("leave - Leaves the game without resigning");
+                return State.INGAME;
+            }
             System.out.println("move <chess move> - Make a chess move. Ex:e2e4");
             System.out.println("redraw - Redraws the Chess Board");
             System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
@@ -212,7 +222,6 @@ public class ChessClient implements NotificationHandler{
         }
         else{
             return State.QUIT;}
-        return State.SIGNED_OUT;
     }
 
     private static State quit()

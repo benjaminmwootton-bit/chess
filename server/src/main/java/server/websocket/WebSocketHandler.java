@@ -48,8 +48,6 @@ public class WebSocketHandler {
         });
 
         ws.onClose(connectionManager::removeConnection);
-
-        ws.onError(ctx -> System.out.println("WebSocket error: " + ctx.error()));
     }
 
     private void commandHelper(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
@@ -270,8 +268,7 @@ public class WebSocketHandler {
         GameData game = (GameData)vals.get(0);
         String username = (String) vals.get(2);
 
-        ChessGame chessGame = game.chessGame();
-        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, chessGame);
+        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, game.chessGame());
         String json = new Gson().toJson(message);
         connectionManager.sendMessageToUser(gameID, username, json);
     }
@@ -284,7 +281,6 @@ public class WebSocketHandler {
             return;}
         GameData game = (GameData)vals.get(0);
         String username = (String) vals.get(2);
-
         Connection connection = null;
         Set<Connection> cons = connectionManager.getConnections(gameID);
         if (cons != null) {
@@ -295,39 +291,24 @@ public class WebSocketHandler {
                 }
             }
         }
-        if (leave && connection != null) {
-            connectionManager.removeConnection(connection.session());}
+        if (leave) {
+            connectionManager.removeConnection(ctx);}
 
-        ServerMessage message;
-        if(leave){
+        ServerMessage message = new ServerMessage(ServerMessageType.ERROR, "No message to send");
+        if (leave) {
             message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has left the game");
-            if(game.whiteUsername() != null && game.whiteUsername().equals(username)){
+            if (username.equals(game.whiteUsername())) {
                 dataAccess.updateGame(new GameData(gameID, null, game.blackUsername(),
                         game.gameName(), game.chessGame(), game.currentTurn(), game.ended()));}
-            else if(game.blackUsername() != null && game.blackUsername().equals(username)){
+            else if (username.equals(game.blackUsername())) {
                 dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), null,
                         game.gameName(), game.chessGame(), game.currentTurn(), game.ended()));}
         }
-        else{
-            if(!username.equals(game.blackUsername()) && !username.equals(game.whiteUsername())){
-                sendError(gameID, username, "Observers can't resign");
-                return;
-            }
-            else if(game.ended()){
-                sendError(gameID, username, "The game is already over");
-                return;
-            }
-            message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has resigned the game");
-            dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(),
-                    game.gameName(), game.chessGame(), game.currentTurn(), true));
-        }
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessageToOthers(gameID, username, json);
 
-        Gson gson = new Gson();
-        String json = gson.toJson(message);
-        if(leave){
-            connectionManager.sendMessageToOthers(gameID, username, json);}
-        else{
-            connectionManager.sendMessageEveryone(gameID, json);}
+        if (leave && connection != null) {
+            connectionManager.removeConnection(connection.session());}
     }
 
     public String highlightedBoard(ChessBoard board, Collection<ChessPosition> squares)
