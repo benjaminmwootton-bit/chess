@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Scanner;
 
+import static chess.ChessGame.TeamColor.OBSERVER;
 import static websocket.messages.ServerMessage.ServerMessageType.*;
 
 public class ChessClient implements NotificationHandler{
@@ -111,7 +112,7 @@ public class ChessClient implements NotificationHandler{
             System.out.println("Invalid GameID");
             return State.SIGNED_IN;
         }
-        color = ChessGame.TeamColor.OBSERVER;
+        color = OBSERVER;
 
         if (FACADE.join(new String[]{"OBSERVER", params[0]}) == State.SIGNED_IN) {
             return State.SIGNED_IN;}
@@ -137,10 +138,10 @@ public class ChessClient implements NotificationHandler{
         if(cmd.equals("move")){
             ChessGame.TeamColor turn = FACADE.getTurnColor();
             if (turn == null) {
-                System.out.println("Unable to retrieve game. Move cancelled.");
+                System.out.println("Unable to retrieve game");
                 return State.INGAME;
             }
-            if(color == ChessGame.TeamColor.OBSERVER){
+            if(color == OBSERVER){
                 System.out.println("Observers can't make moves");}
             else{
                 ws.move(authToken, gameID, params[0]);}
@@ -168,6 +169,10 @@ public class ChessClient implements NotificationHandler{
             return State.SIGNED_IN;
         }
         else if(state == State.INGAME){
+            if(color == OBSERVER){
+                System.out.println("Enter Help, Redraw, Leave, or Highlight");
+                return State.INGAME;
+            }
             System.out.println("Enter Help, Redraw, Leave, Move, Resign, or Highlight");
             return State.INGAME;
         }
@@ -178,7 +183,7 @@ public class ChessClient implements NotificationHandler{
 
     private static State help(State state) {
         System.out.println("help - gives possible commands");
-        if(color == ChessGame.TeamColor.OBSERVER){
+        if(color == OBSERVER){
             System.out.println("redraw - Redraws the Chess Board");
             System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
             System.out.println("leave - Leaves the game without resigning");

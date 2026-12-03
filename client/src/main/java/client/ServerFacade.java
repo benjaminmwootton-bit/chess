@@ -131,7 +131,6 @@ public class ServerFacade
                 int gameID = gson.fromJson(response.body(), CreateGameResult.class).gameID();
                 ChessBoard board = new ChessBoard();
                 board.resetBoard();
-                System.out.println(board);
                 System.out.println("Game Created!\nGameID: " + gameID);
                 return State.SIGNED_IN;
             }

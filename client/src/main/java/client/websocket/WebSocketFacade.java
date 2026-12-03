@@ -110,8 +110,8 @@ public class WebSocketFacade extends Endpoint{
     }
 
     private ChessMove translateMove(String rawMove){
-        if (rawMove.length() != 4) {
-            throw new IllegalArgumentException("Invalid move format");
+        if (rawMove.length() != 4 || !rawMove.matches("[a-h][1-8][a-h][1-8]")) {
+            throw new IllegalArgumentException("Invalid move format. Correct example e2e4");
         }
         int startCol = rawMove.charAt(0) - 'a' + 1;
         int startRow = Character.getNumericValue(rawMove.charAt(1));

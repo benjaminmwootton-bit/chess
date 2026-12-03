@@ -41,7 +41,9 @@ public class WebSocketHandler {
                 UserGameCommand command = gson.fromJson(json, UserGameCommand.class);
                 commandHelper(command, ctx);
             } catch(Exception e){
-                e.printStackTrace();
+                ServerMessage errorMessage = new ServerMessage(ServerMessageType.ERROR,
+                        "Error: " + e.getMessage());
+                ctx.send(new Gson().toJson(errorMessage));
             }
         });
 
@@ -268,13 +270,8 @@ public class WebSocketHandler {
         GameData game = (GameData)vals.get(0);
         String username = (String) vals.get(2);
 
-        String board;
-        if(username.equals(game.blackUsername())){
-            board = game.chessGame().toStringBlack();}
-        else{
-            board = game.chessGame().toString();}
-
-        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
+        ChessGame chessGame = game.chessGame();
+        ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, chessGame);
         String json = new Gson().toJson(message);
         connectionManager.sendMessageToUser(gameID, username, json);
     }
