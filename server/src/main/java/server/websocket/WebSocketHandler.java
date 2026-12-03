@@ -227,13 +227,13 @@ public class WebSocketHandler {
         if(state == GameState.CHECKMATE){
             if(white){
                 ServerMessage blackCheckmate = new ServerMessage(ServerMessageType.NOTIFICATION,
-                        whiteUsername + " has checkmated " + blackUsername + "!");
+                        whiteUsername + " has checkmated " + blackUsername + " !");
                 String blackCheckmatedJson = new Gson().toJson(blackCheckmate);
                 connectionManager.sendMessageEveryone(gameID, blackCheckmatedJson);
             }
             else{
                 ServerMessage whiteCheckmate = new ServerMessage(ServerMessageType.NOTIFICATION,
-                        blackUsername + " has checkmated White" + whiteUsername +"!");
+                        blackUsername + " has checkmated White" + whiteUsername +" !");
                 String whiteCheckmatedJson = new Gson().toJson(whiteCheckmate);
                 connectionManager.sendMessageEveryone(gameID, whiteCheckmatedJson);
             }
@@ -291,10 +291,11 @@ public class WebSocketHandler {
                 }
             }
         }
+
         if (leave) {
             connectionManager.removeConnection(ctx);}
 
-        ServerMessage message = new ServerMessage(ServerMessageType.ERROR, "No message to send");
+        ServerMessage message;
         if (leave) {
             message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has left the game");
             if (username.equals(game.whiteUsername())) {
@@ -304,11 +305,15 @@ public class WebSocketHandler {
                 dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), null,
                         game.gameName(), game.chessGame(), game.currentTurn(), game.ended()));}
         }
-        String json = new Gson().toJson(message);
-        connectionManager.sendMessageToOthers(gameID, username, json);
+        else
+        {
+            message = new ServerMessage(ServerMessageType.NOTIFICATION, username + " has resigned the game");
+            dataAccess.updateGame(new GameData(gameID, game.whiteUsername(), game.blackUsername(),
+                    game.gameName(), game.chessGame(), game.currentTurn(), true));
+        }
 
-        if (leave && connection != null) {
-            connectionManager.removeConnection(connection.session());}
+        String json = new Gson().toJson(message);
+        connectionManager.sendMessageEveryone(gameID, json);
     }
 
     public String highlightedBoard(ChessBoard board, Collection<ChessPosition> squares)

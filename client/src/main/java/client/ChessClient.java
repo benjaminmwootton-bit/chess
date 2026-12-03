@@ -144,11 +144,19 @@ public class ChessClient implements NotificationHandler{
             if(color == OBSERVER){
                 System.out.println("Observers can't make moves");}
             else{
-                if (params.length != 1) {
-                    System.out.println("To make a move type move then a valid chess  move. Example move e2e4");
+                if(params.length == 2){
+                    ws.movePromotion(authToken, gameID, params[0], params[1]);
                     return State.INGAME;
                 }
-                ws.move(authToken, gameID, params[0]);
+                if (params.length == 1) {
+                    ws.move(authToken, gameID, params[0]);
+                    return State.INGAME;
+                }
+                System.out.println("To make a move type 'move', then a valid chess move. Example move e2e4");
+                System.out.println("To promote a pawn type move then a valid pawn " +
+                        "move then the promotion piece type");
+                System.out.println("For example: move h7h8 queen");
+                return State.INGAME;
             }
             return State.INGAME;
         }

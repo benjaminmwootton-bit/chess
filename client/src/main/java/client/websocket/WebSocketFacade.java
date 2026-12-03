@@ -1,6 +1,8 @@
 package client.websocket;
 
+import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import client.State;
 import com.google.gson.Gson;
@@ -84,6 +86,19 @@ public class WebSocketFacade extends Endpoint{
         sendMessage(cmd);
     }
 
+    public void movePromotion(String authToken, Integer gameID, String rawMove, String promotion) throws ResponseException {
+        ChessMove move;
+        try{
+            move = translateMove(rawMove);}
+        catch(Exception e){
+            System.out.println(e.getMessage());
+            return;
+        }
+        ChessMove promotionMove = new ChessMove(move.getStartPosition(),move.getEndPosition(), ChessPiece.PieceType.valueOf(promotion.toUpperCase()));
+        UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, promotionMove);
+        sendMessage(cmd);
+    }
+
     public State leave(String authToken, Integer gameID) throws ResponseException {
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
         sendMessage(cmd);
@@ -94,7 +109,7 @@ public class WebSocketFacade extends Endpoint{
     public State resign(String authToken, Integer gameID) throws ResponseException {
         UserGameCommand cmd = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
         sendMessage(cmd);
-        return State.SIGNED_IN;
+        return State.INGAME;
     }
 
     public State highlight(String authToken, Integer gameID, String rawSquare) throws ResponseException {
