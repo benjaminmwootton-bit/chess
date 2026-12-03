@@ -142,8 +142,6 @@ public class ChessClient implements NotificationHandler{
             }
             if(color == ChessGame.TeamColor.OBSERVER){
                 System.out.println("Observers can't make moves");}
-            else if(turn != color){
-                System.out.println("It's not your turn");}
             else{
                 ws.move(authToken, gameID, params[0]);}
             return State.INGAME;
