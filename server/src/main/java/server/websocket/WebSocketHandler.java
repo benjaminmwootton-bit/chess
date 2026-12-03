@@ -161,8 +161,7 @@ public class WebSocketHandler {
     private void moveHelper(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
         int gameID = command.getGameID();
         ArrayList<Object> vals = errorHandlingHelper(gameID, command, ctx);
-        if(vals == null){
-            return;}
+        if(vals == null){return;}
         GameData game = (GameData)vals.get(0);
         String username = (String) vals.get(2);
         boolean white = username.equals(game.whiteUsername());
