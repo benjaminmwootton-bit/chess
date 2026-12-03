@@ -1,7 +1,5 @@
 package client;
 
-import chess.ChessGame;
-
 import java.util.Objects;
 
 /**
@@ -10,54 +8,21 @@ import java.util.Objects;
  * Note: You can add to this class, but you should not alter the existing
  * methods.
  */
-public class ServerMessage {
-    final ServerMessageType serverMessageType;
-    private final String errorMessage;
-    private final ChessGame game;
-    private final String message;
-
+public record ServerMessage(ServerMessageType serverMessageType, String message) {
     public enum ServerMessageType {
         LOAD_GAME,
         ERROR,
         NOTIFICATION
     }
 
-    public ServerMessage(ServerMessageType type) {
-        this.serverMessageType = type;
-        this.game = null;
-        this.message = null;
-        this.errorMessage = null;
-    }
-
-    public ServerMessage(ServerMessageType type, ChessGame game){
-        this.serverMessageType = type;
-        this.game = game;
-        this.message = null;
-        this.errorMessage = null;
-    }
-
-    public ServerMessage(ServerMessageType type, String message){
-        this.serverMessageType = type;
-        this.game = null;
-
-        if (type == ServerMessageType.ERROR) {
-            this.errorMessage = message;
+    public ServerMessage(ServerMessageType serverMessageType, String message) {
+        this.serverMessageType = serverMessageType;
+        if (serverMessageType == ServerMessageType.ERROR) {
             this.message = null;
         } else {
             this.message = message;
-            this.errorMessage = null;
         }
-    };
-
-    public ServerMessageType getServerMessageType() {
-        return this.serverMessageType;
     }
-
-    public ChessGame getGame(){return game;}
-
-    public String getMessage(){return message;}
-
-    public String getErrorMessage() {return errorMessage;}
 
     @Override
     public boolean equals(Object o) {
@@ -67,11 +32,11 @@ public class ServerMessage {
         if (!(o instanceof ServerMessage that)) {
             return false;
         }
-        return getServerMessageType() == that.getServerMessageType();
+        return serverMessageType() == that.serverMessageType();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getServerMessageType());
+        return Objects.hash(serverMessageType());
     }
 }

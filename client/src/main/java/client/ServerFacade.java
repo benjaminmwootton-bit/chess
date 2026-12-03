@@ -240,7 +240,7 @@ public class ServerFacade
             }else {
                 Gson gson = new Gson();
                 ServerMessage serverMessage = gson.fromJson(response.body(), ServerMessage.class);
-                System.out.println("Login failed.\n" + serverMessage.getMessage());
+                System.out.println("Login failed.\n" + serverMessage.message());
             }
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
