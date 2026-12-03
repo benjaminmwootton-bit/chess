@@ -8,6 +8,7 @@ import io.javalin.websocket.WsConfig;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsMessageContext;
 import model.GameData;
+import server.Server;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerMessage.ServerMessageType;
@@ -146,7 +147,8 @@ public class WebSocketHandler {
             board = highlightedBoardBlack(chessGame.getBoard(), squares);}
         else{
             board = highlightedBoard(chessGame.getBoard(), squares);}
-        String json = new Gson().toJson(board);
+        ServerMessage message = new ServerMessage(ServerMessageType.NOTIFICATION, board);
+        String json = new Gson().toJson(message);
         connectionManager.sendMessageToUser(gameID, username, json);
     }
 
