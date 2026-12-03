@@ -28,10 +28,6 @@ public class ConnectionManager {
         }
     }
 
-    public Set<Connection> getConnections(Integer gameID) {
-        return connections.get(gameID);
-    }
-
     public void sendMessageToUser(Integer gameID, String username, String message) {
         Set<Connection> cons = connections.get(gameID);
         if (cons == null) {
