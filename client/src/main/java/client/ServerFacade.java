@@ -20,7 +20,6 @@ public class ServerFacade
     private final Gson gson;
     private final String serverUrl;
     private String authToken;
-    private final Map<Integer, ChessBoard> games;
     private int gameID;
 
     public ServerFacade(String serverUrl) {
@@ -28,7 +27,6 @@ public class ServerFacade
         this.gson = new Gson();
         this.serverUrl = serverUrl;
         this.authToken = "";
-        this.games = new HashMap<>() {};
         this.gameID = 0;
     }
 
@@ -133,10 +131,9 @@ public class ServerFacade
         try {
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
-                Integer gameID = gson.fromJson(response.body(), CreateGameResult.class).gameID();
+                int gameID = gson.fromJson(response.body(), CreateGameResult.class).gameID();
                 ChessBoard board = new ChessBoard();
                 board.resetBoard();
-                games.put(gameID, board);
                 System.out.println(board);
                 System.out.println("Game Created!\nGameID: " + gameID);
                 return State.SIGNEDIN;
@@ -250,27 +247,6 @@ public class ServerFacade
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());
         }
-        return State.SIGNEDIN;
-    }
-
-    public State observe(String[] params)
-    {
-        if(params.length != 1){
-            System.out.println("To observe a game enter a valid gameID");
-        }
-        int gameID = 0;
-        try{
-            gameID = Integer.parseInt(params[0]);}
-        catch(Exception e) {
-            System.out.println("To observe a game enter a valid gameID");
-            return State.SIGNEDIN;
-        }
-        ChessBoard game = games.get(gameID);
-        if(game == null) {
-            System.out.println("Game not found");
-            return State.SIGNEDIN;
-        }
-        System.out.println(game);
         return State.SIGNEDIN;
     }
 

@@ -5,6 +5,7 @@ import client.websocket.NotificationHandler;
 import exception.ResponseException;
 
 import client.websocket.WebSocketFacade;
+import server.BadRequestException;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -93,11 +94,33 @@ public class ChessClient implements NotificationHandler{
             case "logout" -> FACADE.logout();
             case "create" -> FACADE.create(params);
             case "list" -> FACADE.list();
-            case "observe" -> FACADE.observe(params);
+            case "observe" -> observeHelper(params);
             case "clear" -> FACADE.clear();
             case "thermonuclear" -> warGames();
             default -> improperInput(State.SIGNEDIN);
         };
+    }
+
+    private static State observeHelper(String[] params) throws ResponseException, IOException {
+        if (params.length != 1) {
+            System.out.println("To observe a game enter a gameID.");
+            return State.SIGNEDIN;
+        }
+
+        try {
+            gameID = Integer.parseInt(params[0]);
+        } catch (BadRequestException e) {
+            System.out.println("Invalid GameID");
+            return State.SIGNEDIN;
+        }
+
+        if (FACADE.join(new String[]{"OBSERVER", params[0]}) == State.SIGNEDIN) {
+            return State.SIGNEDIN;}
+
+        String authToken = FACADE.getAuthToken();
+        ws.connect(authToken, gameID);
+        ws.redraw(authToken, gameID);
+        return State.INGAME;
     }
 
     private static State handleInGame(String input) throws ResponseException {
@@ -120,7 +143,7 @@ public class ChessClient implements NotificationHandler{
                 System.out.println("Unable to retrieve game. Move cancelled.");
                 return State.INGAME;
             }
-            if(color == null){
+            if(color == ChessGame.TeamColor.OBSERVER){
                 System.out.println("Observers can't make moves");}
             else if(turn != color){
                 System.out.println("It's not your turn");
@@ -161,7 +184,12 @@ public class ChessClient implements NotificationHandler{
 
     private static State help(State state) {
         System.out.println("help - gives possible commands");
-        if (state == State.SIGNEDOUT) {
+        if(color == ChessGame.TeamColor.OBSERVER){
+            System.out.println("redraw - Redraws the Chess Board");
+            System.out.println("highlight <square> - Highlights all possible moves for a piece. Ex:e2");
+            System.out.println("leave - Leaves the game without resigning");
+        }
+        else if (state == State.SIGNEDOUT) {
             System.out.println("quit - Quits the Program");
             System.out.println("login <username> <password> - Logs into the Program");
             System.out.println("register <username> <password> <email> - Registers a New User");
@@ -185,6 +213,7 @@ public class ChessClient implements NotificationHandler{
         }
         else{
             return State.QUIT;}
+        return State.SIGNEDOUT;
     }
 
     private static State quit()

@@ -85,7 +85,7 @@ public class Service
         else if (request.playerColor() == ChessGame.TeamColor.BLACK && dataAccess.getGame(request.gameID()).blackUsername() != null){
             throw new AlreadyTakenException("already taken");}
         GameData game = dataAccess.getGame(request.gameID());
-        if (game.ended()) {
+        if ((request.playerColor() == ChessGame.TeamColor.WHITE ||request.playerColor() == ChessGame.TeamColor.BLACK) && game.ended()) {
             throw new BadRequestException("Game has already ended");}
         dataAccess.joinGame(request.gameID(),dataAccess.getUsernameWithAuthToken(request.authToken()),request.playerColor());
         return new JoinGameResult(true);

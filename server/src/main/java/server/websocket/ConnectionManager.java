@@ -12,6 +12,8 @@ public class ConnectionManager {
             HashSet<Connection> cons = new HashSet<>();
             cons.add(connection);
             connections.put(gameID, cons);
+
+            System.out.println("Connections in game: " + connections.get(gameID).size());
         }
         else{
             connections.get(gameID).add(connection);

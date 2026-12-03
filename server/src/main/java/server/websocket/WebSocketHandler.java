@@ -8,7 +8,6 @@ import io.javalin.websocket.WsConfig;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsMessageContext;
 import model.GameData;
-import server.Server;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerMessage.ServerMessageType;
@@ -19,8 +18,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-import static chess.ChessGame.TeamColor.BLACK;
-import static chess.ChessGame.TeamColor.WHITE;
+import static chess.ChessGame.TeamColor.*;
 import static websocket.commands.UserGameCommand.CommandType.*;
 
 public class WebSocketHandler {
@@ -99,7 +97,7 @@ public class WebSocketHandler {
         else if(username.equals(game.blackUsername())){
             teamColor = BLACK;}
         else{
-            teamColor = null;}
+            teamColor = OBSERVER;}
 
         int gameID = game.gameID();
 
@@ -267,9 +265,9 @@ public class WebSocketHandler {
 
         String board;
         if(username.equals(game.blackUsername())){
-            board = dataAccess.getGame(command.getGameID()).chessGame().toStringBlack();}
+            board = game.chessGame().toStringBlack();}
         else{
-            board = dataAccess.getGame(command.getGameID()).chessGame().toString();}
+            board = game.chessGame().toString();}
 
         ServerMessage message = new ServerMessage(ServerMessageType.LOAD_GAME, board);
         String json = new Gson().toJson(message);
