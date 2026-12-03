@@ -5,8 +5,6 @@ import chess.ChessGame;
 import client.requestsandresults.*;
 import com.google.gson.Gson;
 import model.GameData;
-import server.BadRequestException;
-import service.requestsandresults.GetGameResult;
 
 import java.net.URI;
 import java.net.http.HttpClient;

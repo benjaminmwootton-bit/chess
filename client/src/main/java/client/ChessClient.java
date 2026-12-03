@@ -5,7 +5,6 @@ import client.websocket.NotificationHandler;
 import exception.ResponseException;
 
 import client.websocket.WebSocketFacade;
-import server.BadRequestException;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
