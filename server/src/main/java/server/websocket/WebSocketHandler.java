@@ -13,10 +13,7 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerMessage.ServerMessageType;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static chess.ChessGame.TeamColor.*;
 import static websocket.commands.UserGameCommand.CommandType.*;
@@ -281,19 +278,20 @@ public class WebSocketHandler {
             return;}
         GameData game = (GameData)vals.get(0);
         String username = (String) vals.get(2);
-        Connection connection = null;
-        Set<Connection> cons = connectionManager.getConnections(gameID);
-        if (cons != null) {
-            for (Connection c : cons) {
-                if (c.username().equals(username)) {
-                    connection = c;
-                    break;
-                }
-            }
-        }
 
         if (leave) {
             connectionManager.removeConnection(ctx);}
+
+        String white = game.whiteUsername();
+        String black = game.blackUsername();
+        if(game.ended() && !leave){
+            sendError(gameID, username, "The game has already ended");
+            return;
+        }
+        else if (!leave && !username.equals(white) && !username.equals(black)){
+            sendError(gameID, username, "Observers can't resign");
+            return;
+        }
 
         ServerMessage message;
         if (leave) {

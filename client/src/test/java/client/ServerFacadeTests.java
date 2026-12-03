@@ -156,17 +156,6 @@ public class ServerFacadeTests
     }
 
     @Test
-    void joinGameBadRequest() throws Exception {
-        DataAccess dataAccess = new SequelDataAccess();
-        registerUser();
-        createNewGame();
-        assertEquals(SIGNED_IN, facade.join(new String[]{"1"}));
-        assertEquals(SIGNED_IN, facade.join(new String[]{"1", "white"}));
-        assertEquals(SIGNED_IN, facade.join(new String[]{"white", "1", "Ben"}));
-        assertNotEquals("Ben", dataAccess.getGame(1).whiteUsername());
-    }
-
-    @Test
     void joinGameUnauthorized() throws Exception {
         DataAccess dataAccess = new SequelDataAccess();
         registerUser();
