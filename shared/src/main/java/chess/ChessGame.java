@@ -69,7 +69,6 @@ public class ChessGame
     public void endGame(){gameOver = true;}
     public boolean isGameOver(){return gameOver;}
     public GameState getState() {return state;}
-
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
@@ -142,14 +141,11 @@ public class ChessGame
         else {
             ChessPosition end = move.getEndPosition();
             ChessPosition start = move.getStartPosition();
-
             ChessPiece piece = board.getPiece(start);
             PieceType type = piece.getPieceType();
             TeamColor color = piece.getTeamColor();
             PieceType promotion = move.getPromotionPiece();
-
             unPushAllPieces(color);
-
             if(enPassantHelper(color, move.getEndPosition())){
                 enPassant(move, color);}
             else {
@@ -191,18 +187,14 @@ public class ChessGame
         }
         return this;
     }
-    //make a chess move to see if King is in check
     public void tryMove(ChessMove move) {
         ChessPosition end = move.getEndPosition();
         ChessPosition start = move.getStartPosition();
-
         ChessPiece piece = board.getPiece(start);
         PieceType type = piece.getPieceType();
         TeamColor color = piece.getTeamColor();
         PieceType promotion = move.getPromotionPiece();
-
         unPushAllPieces(color);
-
         if(type == PAWN && promotion != null) {
             board.addPiece(end, new ChessPiece(color, promotion));
         }
@@ -216,7 +208,6 @@ public class ChessGame
             pushPawn(piece);}
         movePiece(piece);
     }
-    //Sets pushed of all pieces of one color to false for En Passant checks
     public void unPushAllPieces(TeamColor color)
     {
             for(int i = 1; i < 9;i++){
@@ -225,7 +216,6 @@ public class ChessGame
                         unPushPawn(board.getPiece(i,x));}
                 }}
     }
-    //Restores board position from before tryMove
     public void unMakeMove(ChessMove move, ChessPiece capture, boolean wasPawn, boolean hasMoved) {
         ChessPosition end = move.getEndPosition();
         ChessPosition start = move.getStartPosition();
@@ -263,7 +253,6 @@ public class ChessGame
             return true;}
         return (pawnChecks(kingPosition, teamColor));
     }
-    //Checks from rooks, bishops, and queens
     public boolean linearChecks(ChessPosition myPosition, int[][] directions, ChessPiece.PieceType type, TeamColor color) {
         for(int[] dir:directions) {
             int row = myPosition.row() + dir[0]; int col = myPosition.column() + dir[1];
@@ -280,7 +269,6 @@ public class ChessGame
         }
         return false;
     }
-    //Checks from knights
     public boolean nonLinearChecks(ChessPosition myPosition, int[][] directions, TeamColor color) {
         for(int[] dir:directions) {
             int row = myPosition.row() + dir[0]; int col = myPosition.column() + dir[1];
@@ -292,7 +280,6 @@ public class ChessGame
         }
         return false;
     }
-    //checks from pawns
     public boolean pawnChecks(ChessPosition myPosition, TeamColor color) {
         int row = myPosition.row(); int col = myPosition.column();
         if(color == WHITE)
@@ -320,7 +307,6 @@ public class ChessGame
         }
         return false;
     }
-    //returns true if a position is in bounds of the chess board
     public boolean bounds(int row, int col) {return row < 9 && row > 0 && col < 9 && col > 0;}
     /**
      * Determines if the given team is in checkmate
@@ -339,7 +325,6 @@ public class ChessGame
             }}
         return true;
     }
-    //returns true if the opposite king is blocking a move
     public boolean kingBlocks(ChessPosition myPosition, TeamColor color) {
         int[][] directions = {{-1,1},{0,1},{1,1},{1,0},{1,-1},{0,-1},{-1,-1},{-1,0}};
         for(int[] dir:directions) {
@@ -352,7 +337,6 @@ public class ChessGame
         }
         return false;
     }
-    //returns the position of a team's King
     public ChessPosition kingPosition(TeamColor teamColor) {
         for(int i = 1; i < 9;i++){
             for (int x = 1; x < 9; x++) {
@@ -384,7 +368,6 @@ public class ChessGame
             }}
         return true;
     }
-    //returns valid castling moves for the king
     public Collection<ChessMove> castle(ChessPiece king, TeamColor color, ChessPosition kingPosition) {
         Collection<ChessMove> castleMoves = new ArrayList<>();
         if(!getMoved(king) && !isInCheck(color, kingPosition)) {
@@ -418,7 +401,6 @@ public class ChessGame
         }
         return true;
     }
-    //moves the rooks if the king castles
     public void castleRooks(ChessPosition end) {
         if(end.row() == 1) {
             if(end.column() == 3) {
@@ -441,7 +423,6 @@ public class ChessGame
             }
         }
     }
-    //returns rooks to original corners
     public void unCastleRooks(ChessPosition start) {
         if(start.row() == 1) {
             if(start.column() == 3) {
@@ -464,15 +445,11 @@ public class ChessGame
             }
         }
     }
-    //preforms En Passant given the move and team color
     public void enPassant(ChessMove move, TeamColor color) {
         ChessPosition end = move.getEndPosition();
         ChessPosition start = move.getStartPosition();
-
         ChessPiece piece = board.getPiece(start);
-
         unPushAllPieces(color);
-
         board.addPiece(end,piece);
         board.removePiece(start);
         if(color == WHITE){
@@ -480,7 +457,6 @@ public class ChessGame
         else{
             board.removePiece(move.getEndPosition().row()+1, move.getEndPosition().column());}
     }
-    //reverse reverse
     public void unEnPassant(ChessMove move, TeamColor color, boolean wasPushed) {
         ChessPosition end = move.getEndPosition();
         ChessPosition start = move.getStartPosition();
@@ -498,7 +474,6 @@ public class ChessGame
             setPush(board.getPiece(end.row() + 1, end.column()), wasPushed);
         }
     }
-    //checks true if the move was enpassant, false if it was a normal capture
     public boolean enPassantHelper(TeamColor color, ChessPosition end) {
         int endRow = end.row(); int endCol = end.column();
         if(color == WHITE && end.row() == 6) {
@@ -511,7 +486,6 @@ public class ChessGame
         }
         return false;
     }
-
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()){
@@ -519,12 +493,10 @@ public class ChessGame
         ChessGame chessGame = (ChessGame) o;
         return whiteTurn == chessGame.whiteTurn && Objects.equals(board, chessGame.board);
     }
-
     @Override
     public int hashCode() {
         return Objects.hash(whiteTurn, board, turnCount) * 17;
     }
-
     @Override
     public String toString() {return board.toString();}
     public String toStringBlack() {return board.toStringBlack();}

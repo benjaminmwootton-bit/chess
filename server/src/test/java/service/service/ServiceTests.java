@@ -27,7 +27,7 @@ public class ServiceTests
     //Happy cases
     @Test
     void delete() throws DataAccessException {
-        var result = service.delete(new DeleteRequest());
+        var result = service.delete();
         assertTrue(result.deleted());
     }
 

@@ -58,7 +58,7 @@ public class Server
         javalin.delete("/db", context ->
         {
             try {
-                service.delete(new DeleteRequest());
+                service.delete();
                 context.status(200);
                 context.json(Map.of());
             } catch (Exception e) {

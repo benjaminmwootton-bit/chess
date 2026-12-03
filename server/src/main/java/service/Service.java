@@ -19,7 +19,7 @@ public class Service
         this.dataAccess = dataAccess;
     }
     //clear
-    public DeleteResult delete(DeleteRequest request) throws DataAccessException {
+    public DeleteResult delete() throws DataAccessException {
         dataAccess.clear();
         return new DeleteResult(true);
     }
