@@ -20,15 +20,17 @@ public class ChessClient implements NotificationHandler{
     private static final ServerFacade FACADE = new ServerFacade("http://localhost:8080");
     private static int gameID;
     private static ChessGame.TeamColor color;
+    public static Scanner scanner;
+
 
     public ChessClient(String serverUrl) throws ResponseException{
         ws = new WebSocketFacade(serverUrl, this);
         color = null;
+        scanner = new Scanner(System.in);
     }
 
     public static void main(String[] args) throws ResponseException, IOException {
         ChessClient chessClient = new ChessClient("http://localhost:8080");
-        Scanner scanner = new Scanner(System.in);
 
         System.out.println("Shall we play a game? Type Help to get started");
 
@@ -161,7 +163,17 @@ public class ChessClient implements NotificationHandler{
                 color = null;
                 yield ws.leave(authToken, gameID);
             }
-            case "resign" -> ws.resign(authToken, gameID);
+            case "resign" -> {
+                System.out.println("Are you sure you want to resign?");
+                if(scanner.nextLine().trim().equalsIgnoreCase("YES")){
+                    System.out.println("You have resigned");
+                    yield ws.resign(authToken, gameID);
+                }
+                else{
+                    System.out.println("Then game on!");
+                    yield State.INGAME;
+                }
+            }
             case "highlight" -> ws.highlight(authToken, gameID, params[0]);
             case "nuke" -> warGames();
             default -> improperInput(State.INGAME);
