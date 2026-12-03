@@ -238,7 +238,9 @@ public class ServerFacade
             else if (response.statusCode() == 403) {
                 System.out.println("Position already taken");
             }else {
-                System.out.println("Login failed: " + response.body());
+                Gson gson = new Gson();
+                ServerMessage serverMessage = gson.fromJson(response.body(), ServerMessage.class);
+                System.out.println("Login failed.\n" + serverMessage.getMessage());
             }
         } catch (Exception e) {
             System.out.println("Could not connect to server: " + e.getMessage());

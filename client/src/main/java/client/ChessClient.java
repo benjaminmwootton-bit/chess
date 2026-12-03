@@ -172,6 +172,10 @@ public class ChessClient implements NotificationHandler{
                 yield ws.leave(authToken, gameID);
             }
             case "resign" -> {
+                if(color == OBSERVER){
+                    System.out.println("Observers can't resign");
+                    yield State.INGAME;
+                }
                 System.out.println("Are you sure you want to resign?");
                 if(scanner.nextLine().trim().equalsIgnoreCase("YES")){
                     System.out.println("You have resigned");
