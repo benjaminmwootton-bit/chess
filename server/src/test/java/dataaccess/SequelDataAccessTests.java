@@ -28,8 +28,7 @@ public class SequelDataAccessTests
     }
 
     @Test
-    void newDaoIsEmpty()
-    {
+    void newDaoIsEmpty() throws DataAccessException {
         assertTrue(sequelDataAccess.listGames().isEmpty());
     }
 
@@ -243,8 +242,8 @@ public class SequelDataAccessTests
     void getGame() throws DataAccessException
     {
         var gameID = sequelDataAccess.createGame("testGame");
-        GameData game1 = new GameData(1,null,null,"testGame",new ChessGame());
-        GameData game2 = new GameData(1,"Ben","Jack","gameTest",new ChessGame());
+        GameData game1 = new GameData(1,null,null,"testGame",new ChessGame(), ChessGame.TeamColor.WHITE, false);
+        GameData game2 = new GameData(1,"Ben","Jack","gameTest",new ChessGame(), ChessGame.TeamColor.WHITE, false);
         assertEquals(sequelDataAccess.getGame(gameID), game1);
         assertNotEquals(sequelDataAccess.getGame(gameID), game2);
     }

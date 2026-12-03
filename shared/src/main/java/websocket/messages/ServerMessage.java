@@ -12,6 +12,7 @@ import java.util.Objects;
  */
 public class ServerMessage {
     final ServerMessageType serverMessageType;
+    private final String errorMessage;
     private final ChessGame game;
     private final String message;
 
@@ -25,18 +26,27 @@ public class ServerMessage {
         this.serverMessageType = type;
         this.game = null;
         this.message = null;
+        this.errorMessage = null;
     }
 
     public ServerMessage(ServerMessageType type, ChessGame game){
         this.serverMessageType = type;
         this.game = game;
         this.message = null;
+        this.errorMessage = null;
     }
 
     public ServerMessage(ServerMessageType type, String message){
         this.serverMessageType = type;
-        this.message = message;
         this.game = null;
+
+        if (type == ServerMessageType.ERROR) {
+            this.errorMessage = message;
+            this.message = null;
+        } else {
+            this.message = message;
+            this.errorMessage = null;
+        }
     };
 
     public ServerMessageType getServerMessageType() {
@@ -46,6 +56,8 @@ public class ServerMessage {
     public ChessGame getGame(){return game;}
 
     public String getMessage(){return message;}
+
+    public String getErrorMessage() {return errorMessage;}
 
     @Override
     public boolean equals(Object o) {

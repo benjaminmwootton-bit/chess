@@ -67,13 +67,13 @@ public class ServiceTests
     void listGames() throws Exception {
         var testUser = registerTestUser();
         var game1 = service.createGame(new CreateGameRequest(testUser.authToken(),"testGame1"));
-        var data1 = new GameData(game1.gameID(),null,null, "testGame1", new ChessGame());
+        var data1 = new GameData(game1.gameID(),null,null, "testGame1", new ChessGame(), ChessGame.TeamColor.WHITE, false);
         var result = service.listGames(new ListGamesRequest(testUser.authToken()));
         assertNotNull(result);
         assertTrue(result.games().contains(data1));
 
         var game2 = service.createGame(new CreateGameRequest(testUser.authToken(),"testGame2"));
-        var data2 = new GameData(game2.gameID(),null,null, "testGame2", new ChessGame());
+        var data2 = new GameData(game2.gameID(),null,null, "testGame2", new ChessGame(), ChessGame.TeamColor.WHITE, false);
         result = service.listGames(new ListGamesRequest(testUser.authToken()));
         assertTrue(result.games().contains(data1) && result.games().contains(data2));
     }
